@@ -12,6 +12,8 @@
     ./modules/fastfetch/default.nix
 
     ./modules/fish/default.nix
+    ./modules/eza/default.nix
+    ./modules/starship/default.nix
     ./modules/git/default.nix
     ./modules/ssh/default.nix
     ./modules/wofi/default.nix

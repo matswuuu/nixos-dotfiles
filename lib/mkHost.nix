@@ -33,7 +33,23 @@
       catppuccin.nixosModules.catppuccin
 
       {
-        nixpkgs.overlays = [ obsidian-extensions.overlays.default ];
+        nixpkgs.overlays = [
+          obsidian-extensions.overlays.default
+
+          # nixcord applies its own openasar.patch, which already swaps the
+          # OpenH264 path and drops EnableDrDc in src/cmdSwitches.js. nixpkgs'
+          # postPatch now does the same with --replace-fail, so it fails after
+          # nixcord's patch. Make those substitutions no-ops when already done.
+          (final: prev: {
+            openasar = prev.openasar.overrideAttrs (old: {
+              postPatch =
+                builtins.replaceStrings
+                  [ "--replace-fail 'libopenh264-" "--replace-fail 'EnableDrDc,'" ]
+                  [ "--replace-quiet 'libopenh264-" "--replace-quiet 'EnableDrDc,'" ]
+                  (old.postPatch or "");
+            });
+          })
+        ];
       }
 
       {
