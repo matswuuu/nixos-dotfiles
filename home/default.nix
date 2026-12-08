@@ -10,7 +10,6 @@
     ./modules/cliphist/default.nix
     ./modules/kdeconnect/default.nix
     ./modules/fastfetch/default.nix
-
     ./modules/fish/default.nix
     ./modules/eza/default.nix
     ./modules/starship/default.nix
@@ -31,6 +30,7 @@
     ./modules/theme/qt.nix
     ./modules/theme/catppuccin.nix
     ./modules/sops/default.nix
+    ./modules/android/default.nix
     ./modules/notification-light/default.nix
     ./modules/obsidian/default.nix
     ./modules/ai/opencode/default.nix
@@ -43,6 +43,6 @@
   home = {
     inherit username;
     homeDirectory = "/home/${username}";
-    stateVersion = "26.05";
+    stateVersion = "26.11";
   };
 }

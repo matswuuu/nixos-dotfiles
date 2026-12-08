@@ -35,7 +35,7 @@
           "omnisearch"
           "obsidian-linter"
           "table-editor-obsidian"
-          "obsidian-outliner"
+#          "obsidian-outliner"
           "obsidian-excalidraw-plugin"
         ];
   };

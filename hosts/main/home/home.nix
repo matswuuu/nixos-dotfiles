@@ -9,6 +9,22 @@
     main-path = ./config.kdl;
   };
 
+  # OpenCode via VDS (see home/modules/ai/opencode/remote.nix).
+  # Before enabling: add `opencode/server/password` to secrets.yaml
+  # (otherwise sops-nix activation fails). After rebuilding, run
+  # `opencode-vds-setup` once to provision the VDS (user, sshd, Caddy).
+  services.opencode-remote = {
+    enable = true;
+    domain = "opencode.matswuuu.dev";
+    tunnel = {
+      host = "ru-1.matswuuu.dev";
+      user = "tunnel";
+      adminSsh = "ru-1"; # ~/.ssh/config alias (home/modules/ssh), root + yoru key
+    };
+    # PC sshd reachable on the VDS at 127.0.0.1:2222 (jump through the VDS).
+    shell.enable = true;
+  };
+
   services.notification-light = {
     enable = true;
     duration = 0.5;

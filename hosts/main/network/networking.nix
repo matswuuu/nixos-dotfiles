@@ -46,9 +46,12 @@
         8096
         8686
         8989
-        9117
+
+4096 4097        9117
         9696
       ];
+      # ~/n8n anime-shorts worker (docker bridge br-anime) -> host Ollama
+      interfaces."br-anime".allowedTCPPorts = [ 11434 ];
     };
   };
 }

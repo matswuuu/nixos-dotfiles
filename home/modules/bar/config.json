@@ -1,0 +1,44 @@
+{
+  "monitors": [
+    "DP-1",
+    "eDP-1"
+  ],
+  "bar": {
+    "tray": {
+      "iconOrder": [
+        "chrome_status_icon_1",
+        "materialgram"
+      ]
+    },
+    "light": {
+      "tapo": {
+        "python": "python3"
+      },
+      "mediaSync": {
+        "enabled": true,
+        "colorSource": "auto",
+        "colorMode": "dominant",
+        "saturationBoost": 1.25,
+        "brightness": "audio",
+        "volumeSource": "player",
+        "minBrightness": 15,
+        "maxBrightness": 15,
+        "audioRange": 24,
+        "smoothing": 0.5,
+        "brightnessSmoothing": 0.5,
+        "updateRate": 10,
+        "screenInterval": 100,
+        "screen": "",
+        "idleAction": "keep"
+      }
+    }
+  },
+  "wallpaper": {
+    "dir": "~/nixos/wallpapers",
+    "backend": "auto",
+    "apply": true,
+    "postHook": "",
+    "autoRotate": false,
+    "rotateInterval": 300
+  }
+}

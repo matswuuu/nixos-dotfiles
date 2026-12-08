@@ -1,3 +1,4 @@
+{ username, ... }:
 {
   fileSystems."/mnt/data" = {
     device = "/dev/disk/by-uuid/072690e6-b9d2-43b6-b7ef-c7c9d54870c6";
@@ -14,4 +15,7 @@
     fsType = "ext4";
     options = [ "nofail" ];
   };
+  systemd.tmpfiles.rules = [
+    "d /mnt/data 0755 ${username} users - -"
+  ];
 }

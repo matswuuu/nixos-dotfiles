@@ -6,10 +6,6 @@
     enableDefaultConfig = false;
 
     settings = {
-      # No identityFile or IdentitiesOnly: both would bypass the agent entirely
-      # and pin these hosts to ~/.ssh/github and ~/.ssh/gitlab. Keys are
-      # selected from SSH_AUTH_SOCK (the Bitwarden SSH agent), which picks by the
-      # public key the server offers.
       "github.com" = {
         hostname = "github.com";
         user = "git";
@@ -20,6 +16,13 @@
         hostname = "gitlab.com";
         user = "git";
         identityFile = "~/.ssh/gitlab";
+      };
+
+      "ru-1" = {
+        hostname = "ru-1.matswuuu.dev";
+        user = "root";
+        port = 22;
+        identityFile = "~/.ssh/yoru/ru-1";
       };
 
       "storage" = {
@@ -45,10 +48,6 @@
     };
   };
 
-  # `programs.ssh` normally links ~/.ssh/config into the world-readable
-  # /nix/store. ssh (and other consumers) reject that ownership/mode with
-  # "Bad owner or permissions on ~/.ssh/config", so materialise a private,
-  # user-owned copy instead.
   home.file.".ssh/config".enable = false;
 
   home.activation.sshConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

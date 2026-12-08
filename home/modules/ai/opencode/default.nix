@@ -1,28 +1,15 @@
 { pkgs, config, ... }:
 let
   baseSettings = builtins.fromJSON (builtins.readFile ./opencode.json);
-
-  # Telegram remote control (OpenCode v2 plugin). The bot token comes from
-  # sops and is read at runtime via OpenCode's {file:...} substitution, so it
-  # never lands in the Nix store.
-  telegramPlugin = {
-    package = "github:jaygupta17/opencode2-telegram";
-    options = {
-      token = "{file:${config.sops.secrets."opencode/telegram/token".path}}";
-      # Allowed Telegram chat IDs. Empty = bootstrap mode (the bot replies to
-      # the first DM with its chat_id).
-      allowFrom = [ 5840978292 ];
-    };
-  };
 in
 {
+  imports = [ ./remote.nix ];
+
   sops.secrets."opencode/telegram/token" = { };
 
   programs.opencode = {
     enable = true;
-    settings = baseSettings // {
-      plugins = baseSettings.plugins ++ [ telegramPlugin ];
-    };
+    settings = baseSettings;
     skills = ./skills;
     commands = ./commands;
     cli.theme.name = "catppuccin-macchiato";

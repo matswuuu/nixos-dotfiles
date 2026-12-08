@@ -63,6 +63,8 @@
     wl-clipboard
     cliphist
 
+    oci-cli
+
     # Wallpaper
     mpvpaper
     awww

@@ -60,6 +60,7 @@
         showHiddenChannels.enable = true;
         showHiddenThings.enable = true;
         showTimeoutDuration.enable = true;
+        silentTyping.enable = true;
         supportHelper.enable = true;
         validReply.enable = true;
         validUser.enable = true;
