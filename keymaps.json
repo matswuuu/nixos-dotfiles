@@ -1,0 +1,41 @@
+{
+  "customKeymaps": {
+    "custom.xwin-copy": {
+      "name": "XWin copy",
+      "overrides": {
+        "code.commentBlock": [
+          "Ctrl+Shift+/",
+          "Ctrl+Shift+NumpadDivide",
+          "Ctrl+Shift+G"
+        ],
+        "code.commentLine": [
+          "Ctrl+/",
+          "Ctrl+NumpadDivide",
+          "Ctrl+G"
+        ],
+        "navigate.gotoLine": []
+      },
+      "parent": "intellij-windows"
+    },
+    "custom.xwin-copy-proper-redo": {
+      "name": "XWin copy Proper Redo",
+      "overrides": {
+        "code.commentBlock": [
+          "Ctrl+Shift+/",
+          "Ctrl+Shift+NumpadDivide",
+          "Ctrl+Shift+G"
+        ],
+        "code.commentLine": [
+          "Ctrl+/",
+          "Ctrl+NumpadDivide",
+          "Ctrl+G"
+        ],
+        "code.deleteLine": [],
+        "navigate.gotoLine": [],
+        "refactor.extractField": []
+      },
+      "parent": "intellij-windows"
+    }
+  },
+  "keymap": "custom.xwin-copy-proper-redo"
+}

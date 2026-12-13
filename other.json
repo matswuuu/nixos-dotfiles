@@ -1,0 +1,18 @@
+{
+  "console": {
+    "softWrap": false
+  },
+  "general": {
+    "confirmExit": false,
+    "openProjectIn": "new",
+    "saveOnIdle": true
+  },
+  "notifications": {
+    "groups": {
+      "system": {
+        "display": "none",
+        "log": true
+      }
+    }
+  }
+}

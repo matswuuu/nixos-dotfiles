@@ -1,0 +1,30 @@
+{
+  "appearance": {
+    "accent": "#955ae0",
+    "backgroundImage": {
+      "anchor": "center",
+      "fill": "scale",
+      "opacity": 5
+    },
+    "differentToolWindowBackground": false,
+    "mainToolbar": {
+      "center": [],
+      "hidden": [
+        "agents.newTask"
+      ],
+      "left": [
+        "project",
+        "vcs.branch"
+      ],
+      "right": [
+        "build.project",
+        "run.widget",
+        "action:navigate.searchEverywhere"
+      ]
+    },
+    "syncWithOs": true,
+    "theme": "dark",
+    "uiFontFamily": "Inter",
+    "useCustomFont": true
+  }
+}
