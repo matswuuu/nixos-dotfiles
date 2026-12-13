@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 let
   # Extensions are pulled straight from addons.mozilla.org via enterprise
@@ -18,8 +18,36 @@ let
   };
 in
 {
+  # Tridactyl: Vim-style keyboard control. The native messenger lets it
+  # read this rc file, so the config stays declarative.
+  xdg.configFile."tridactyl/tridactylrc".text = ''
+    " Drop settings changed at runtime; this file is the source of truth.
+    sanitise tridactyllocal tridactylsync
+
+    colourscheme dark
+    set modeindicator true
+    set smoothscroll true
+    set hintchars asdfghjkl
+    set searchengine duckduckgo
+
+    " Tab management (J/K switch tabs by default)
+    bind gJ tabmove -1
+    bind gK tabmove +1
+    bind gp pin
+    bind gm mute toggle
+
+    " Vim-style find on page
+    bind / fillcmdline find
+    bind ? fillcmdline find -?
+    bind n findnext 1
+    bind N findnext -1
+    bind ,<Space> nohlsearch
+  '';
+
   programs.firefox = {
     enable = true;
+
+    nativeMessagingHosts = [ pkgs.tridactyl-native ];
 
     policies = {
       DisableTelemetry = true;
@@ -77,6 +105,7 @@ in
         (extension "uBlock0@raymondhill.net" "ublock-origin")
         (extension "{446900e4-71c2-419f-a6a7-df9c091e268b}" "bitwarden-password-manager")
         (extension "sponsorBlocker@ajay.app" "sponsorblock")
+        (extension "tridactyl.vim@cmcaine.co.uk" "tridactyl-vim")
       ];
 
       Preferences = {
@@ -168,6 +197,12 @@ in
         "sidebar.verticalTabs" = true;
         "sidebar.visibility" = "expand-on-hover";
         "browser.toolbars.bookmarks.visibility" = "never";
+
+        # Keyboard-only use: let Tridactyl run on addons.mozilla.org too,
+        # and make Ctrl+Tab cycle tabs in most-recently-used order.
+        "extensions.webextensions.restrictedDomains" = "";
+        "privacy.resistFingerprinting.block_mozAddonManager" = true;
+        "browser.ctrlTab.sortByRecentlyUsed" = true;
       };
     };
   };
