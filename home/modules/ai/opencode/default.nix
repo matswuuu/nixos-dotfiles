@@ -1,15 +1,36 @@
-{ pkgs, config, ... }:
+{ pkgs, lib, config, ... }:
 let
   baseSettings = builtins.fromJSON (builtins.readFile ./opencode.json);
+
+  # Official Google Workspace remote MCP servers (one per product), all
+  # sharing one OAuth client from sops. OpenCode resolves {file:...} at load
+  # time, so the secrets never end up in the Nix store. Sign in to each
+  # server once via /mcps (or `opencode mcp auth google-drive`, etc.).
+  # https://developers.google.com/workspace/guides/configure-mcp-servers
+  googleSecret = name: "{file:${config.sops.secrets."opencode/google/${name}".path}}";
+  googleServers = lib.genAttrs [ "drive" "docs" "sheets" "slides" ] (product: {
+    type = "remote";
+    url = "https://${product}mcp.googleapis.com/mcp/v1";
+    oauth = {
+      client_id = googleSecret "client_id";
+      client_secret = googleSecret "client_secret";
+    };
+  });
 in
 {
   imports = [ ./remote.nix ];
 
-  sops.secrets."opencode/telegram/token" = { };
+  sops.secrets = {
+    "opencode/google/client_id" = { };
+    "opencode/google/client_secret" = { };
+  };
 
   programs.opencode = {
     enable = true;
-    settings = baseSettings;
+    # V2 `mcp.servers` coexists with the legacy flat entries in opencode.json.
+    settings = lib.recursiveUpdate baseSettings {
+      mcp.servers = lib.mapAttrs' (n: v: lib.nameValuePair "google-${n}" v) googleServers;
+    };
     skills = ./skills;
     commands = ./commands;
     cli.theme.name = "catppuccin-macchiato";

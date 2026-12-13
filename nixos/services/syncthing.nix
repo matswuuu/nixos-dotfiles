@@ -47,6 +47,11 @@
           path = "/home/${username}/Documents/school";
           devices = [ "peer" ];
         };
+        # Filled by home/modules/vaultwarden-backup (main only).
+        "vaultwarden-backup" = {
+          path = "/home/${username}/Backups/vaultwarden";
+          devices = [ "peer" ];
+        };
       };
     };
   };

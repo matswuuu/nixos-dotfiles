@@ -24,27 +24,6 @@
         port = 22;
         identityFile = "~/.ssh/yoru/ru-1";
       };
-
-      "storage" = {
-        hostname = "storage.dedi.c7x.dev";
-        user = "matswuuu";
-        port = 22;
-        identityFile = "~/.ssh/cristalix";
-      };
-
-      "mokou" = {
-        hostname = "mokou.dedi.c7x.dev";
-        user = "matswuuu";
-        port = 22;
-        identityFile = "~/.ssh/cristalix";
-      };
-
-      "new2b2t" = {
-        hostname = "new2b2t.dedi.c7x.dev";
-        user = "matswuuu";
-        port = 22;
-        identityFile = "~/.ssh/cristalix";
-      };
     };
   };
 

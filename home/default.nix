@@ -23,7 +23,6 @@
     ./modules/btop/default.nix
     ./modules/udiskie/default.nix
     ./modules/yazi/default.nix
-    ./modules/zed/default.nix
     ./modules/niri/default.nix
     ./modules/python/default.nix
     ./modules/theme/gtk.nix
@@ -36,8 +35,8 @@
     ./modules/ai/opencode/default.nix
     ./modules/anki/default.nix
     ./modules/nixcord/default.nix
-    ./modules/cristalix/default.nix
     ./modules/openidea/default.nix
+    ./modules/vaultwarden-backup/default.nix
   ];
 
   home = {

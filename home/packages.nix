@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   home.packages = with pkgs; [
+    # VPN GUI (github:matswuuu/matswuuu-vpn); connecting elevates through pkexec/polkit
+#    inputs.matswuuu-vpn.packages.${pkgs.stdenv.hostPlatform.system}.matswuuu-vpn-app
+
     # Cursor
     numix-cursor-theme
 
@@ -97,6 +100,7 @@
     obs-studio
 
     bitwarden-desktop
+    cryptomator # Encrypted vaults (FUSE)
 
     # Gaming
     steam

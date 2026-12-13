@@ -7,11 +7,11 @@
 
 let
   pname = "openidea";
-  version = "0.1.39";
+  version = "0.1.59";
 
   src = fetchurl {
     url = "https://github.com/l0ng-ai/openidea/releases/download/v${version}/OpenIDEA_${version}_amd64.AppImage";
-    hash = "sha256-3QQEcibwvIWEgnn9ZzR36G9FhUCMGW2QjLLNdq/YWAM=";
+    hash = "sha256-VDby2KPGzyWQO7rwNNS7brIOatqNdUzEEGabs8LoySs=";
   };
 
   contents = appimageTools.extract { inherit pname version src; };

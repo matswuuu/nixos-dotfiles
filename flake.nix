@@ -40,6 +40,10 @@
       url = "github:matswuuu/mtsw-shot";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+#    matswuuu-vpn = {
+#      url = "github:matswuuu/matswuuu-vpn";
+#      inputs.nixpkgs.follows = "nixpkgs";
+#    };
   };
 
   outputs =
