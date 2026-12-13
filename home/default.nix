@@ -36,7 +36,9 @@
     ./modules/anki/default.nix
     ./modules/nixcord/default.nix
     ./modules/openidea/default.nix
+    ./modules/mimeapps/default.nix
     ./modules/vaultwarden-backup/default.nix
+    ./modules/firefox/default.nix
   ];
 
   home = {

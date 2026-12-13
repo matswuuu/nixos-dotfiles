@@ -32,7 +32,13 @@ appimageTools.wrapType2 {
   extraPkgs = pkgs: [ libgpg-error ];
 
   extraInstallCommands = ''
-    install -Dm444 ${contents}/OpenIDEA.desktop $out/share/applications/openidea.desktop
+    install -Dm644 ${contents}/OpenIDEA.desktop $out/share/applications/openidea.desktop
+    # Upstream entry takes no file arguments and declares no MIME types, so it
+    # cannot be used as a file handler. Pass files through and advertise text.
+    substituteInPlace $out/share/applications/openidea.desktop \
+      --replace-fail "Exec=openidea" "Exec=openidea %F"
+    echo "MimeType=text/plain;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-java;text/x-python;text/x-script.python;text/x-shellscript;text/x-makefile;text/x-cmake;text/markdown;text/x-markdown;text/css;text/javascript;text/x-typescript;text/x-rust;text/x-go;text/x-kotlin;text/x-nix;text/x-lua;text/x-log;text/csv;text/xml;application/json;application/xml;application/x-yaml;application/toml;application/x-shellscript;application/javascript;application/x-wine-extension-ini;" \
+      >> $out/share/applications/openidea.desktop
     cp -r ${contents}/usr/share/icons $out/share/icons
   '';
 
