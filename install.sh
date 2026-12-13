@@ -4,8 +4,15 @@
 #   git clone https://github.com/matswuuu/nixos-dotfiles && cd nixos-dotfiles
 #   sudo ./install.sh
 #
+# Modes:
+#   wipe : erase the selected disks entirely
+#   dual : dual boot (e.g. next to Windows) - only the largest block of unallocated
+#          space on each disk is used, existing partitions are never touched.
+#          The Windows ESP can be reused for /boot if it is big enough (>= 512MiB),
+#          otherwise a separate 1GiB ESP is created in the free space.
+#
 # Steps:
-#   1. wipe + partition + format disks (btrfs subvolumes, same layout as hosts/main)
+#   1. partition + format disks (btrfs subvolumes, same layout as hosts/main)
 #        main disk : EFI (vfat, /boot) + btrfs with @, @home, @nix, @log
 #        games disk: btrfs @games -> /home/<user>/games   (optional, main host)
 #        data disk : btrfs @data  -> /mnt/data            (optional, main host)
@@ -40,12 +47,104 @@ confirm_wipe() {
   [[ $answer == "$disk" ]] || die "confirmation did not match, aborting"
 }
 
-# Create a single GPT partition spanning the whole disk.
-single_partition() {
-  local disk=$1 name=$2
-  wipefs -a "$disk"
-  parted -s "$disk" -- mklabel gpt mkpart "$name" btrfs 1MiB 100%
+confirm_free() {
+  local disk=$1 min=$2 answer region
+  echo
+  parted -s "$disk" unit GiB print free 2>/dev/null || lsblk -o NAME,SIZE,MODEL,FSTYPE "$disk"
+  region=$(free_region_desc "$disk" "$min")
+  echo "NixOS will be installed into: $region"
+  echo "Existing partitions on $disk will NOT be touched."
+  read -rp "Type 'yes' to continue: " answer
+  [[ $answer == yes ]] || die "aborted"
+}
+
+# ---------- Free-space (dual boot) helpers ----------
+ESP_GUID=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+
+# Partition table type of a disk: gpt, msdos, ... or "none" for a blank disk.
+disk_label() {
+  local label
+  label=$(parted -sm "$1" print 2>/dev/null | awk -F: 'NR==2 {print $6}' || true)
+  if [[ -z $label || $label == unknown ]]; then
+    [[ -z $(blkid -p "$1" 2>/dev/null || true) ]] || die "$1 has no partition table but contains data, refusing to touch it"
+    echo none
+  else
+    echo "$label"
+  fi
+}
+
+# Make sure the disk is GPT. A completely blank disk gets a new GPT label.
+check_gpt() {
+  case $(disk_label "$1") in
+    gpt | none) ;;
+    *) die "$1 does not use a GPT partition table; dual boot mode only supports GPT (UEFI) disks" ;;
+  esac
+}
+ensure_gpt() {
+  [[ $(disk_label "$1") == none ]] && parted -s "$1" -- mklabel gpt && udevadm settle
+  return 0
+}
+
+# Largest unallocated region of a GPT disk, MiB-aligned: prints "<start> <end>" (MiB).
+largest_free() {
+  parted -sm "$1" unit MiB print free | awk -F: '
+    $5 ~ /^free/ {
+      s = $2; e = $3; sub(/MiB/, "", s); sub(/MiB/, "", e)
+      s = (s == int(s)) ? s : int(s) + 1; e = int(e)
+      if (e - s > best) { best = e - s; bs = s; be = e }
+    }
+    END { if (best > 0) print bs, be }'
+}
+
+# Human readable description of the region that will be used; dies if it is too small.
+free_region_desc() {
+  local disk=$1 min=$2 start end
+  if [[ $(disk_label "$disk") == none ]]; then
+    echo "the whole (blank) disk"
+    return
+  fi
+  read -r start end < <(largest_free "$disk") || true
+  [[ -n ${start:-} ]] || die "no unallocated space on $disk"
+  (( end - start >= min )) || die "largest free block on $disk is $(( end - start ))MiB, need at least ${min}MiB"
+  echo "${start}MiB - ${end}MiB ($(( (end - start) / 1024 ))GiB)"
+}
+
+partitions() { lsblk -nrpo PATH,TYPE "$1" | awk '$2 == "part" {print $1}'; }
+
+# Create a partition and print its device path (found by diffing partitions before/after,
+# since GPT reuses the lowest free partition number).
+mkpart_new() {
+  local disk=$1 name=$2 fs=$3 start=$4 end=$5 before new
+  before=$(partitions "$disk")
+  parted -s "$disk" -- mkpart "$name" "$fs" "${start}MiB" "${end}MiB"
+  partprobe "$disk" 2>/dev/null || true
   udevadm settle
+  new=$(comm -13 <(sort <<<"$before") <(partitions "$disk" | sort))
+  [[ -n $new && $(wc -l <<<"$new") -eq 1 ]] || die "could not identify new partition on $disk"
+  echo "$new"
+}
+
+part_number() { cat "/sys/class/block/$(basename "$1")/partition"; }
+
+# Existing ESP on a disk: prints "<path> <size in bytes>" of the first one found.
+find_esp() {
+  lsblk -nrpbo PATH,PARTTYPE,SIZE "$1" | awk -v g="$ESP_GUID" 'tolower($2) == g {print $1, $3; exit}'
+}
+
+# Create one btrfs partition: whole disk (wipe mode) or largest free block (dual mode).
+# Prints the partition path.
+data_partition() {
+  local disk=$1 name=$2 start end
+  if [[ $MODE == wipe ]]; then
+    wipefs -a "$disk" >&2
+    parted -s "$disk" -- mklabel gpt mkpart "$name" btrfs 1MiB 100%
+    udevadm settle
+    part "$disk" 1
+  else
+    ensure_gpt "$disk"
+    read -r start end < <(largest_free "$disk")
+    mkpart_new "$disk" "$name" btrfs "$start" "$end"
+  fi
 }
 
 # Format a partition as btrfs and create the given subvolumes on it.
@@ -67,7 +166,7 @@ set_fs_uuid() {
   sed -i "\|fileSystems.\"$mountpoint\" = {|,\|};| s|/dev/disk/by-uuid/[^\"]*|/dev/disk/by-uuid/$new|" "$file"
 }
 
-for cmd in git parted mkfs.btrfs mkfs.fat nixos-install nixos-generate-config; do
+for cmd in git parted partprobe blkid mkfs.btrfs mkfs.fat nixos-install nixos-generate-config; do
   command -v "$cmd" >/dev/null || die "$cmd not found (on the ISO try: nix-shell -p git)"
 done
 [[ -f $REPO_SRC/flake.nix ]] || die "run this script from the nixos-dotfiles repo"
@@ -86,10 +185,36 @@ USERNAME=${USERNAME:-$DEFAULT_USER}
 [[ $USERNAME =~ ^[a-z_][a-z0-9_-]*$ ]] || die "invalid username: $USERNAME"
 
 echo
-lsblk -d -o NAME,SIZE,MODEL,TYPE | grep -E 'disk|NAME'
+echo "Install mode:"
+echo "  1) wipe - erase the selected disks entirely"
+echo "  2) dual - dual boot: use only unallocated space, keep existing partitions (e.g. Windows)"
+read -rp "Mode [1]: " MODE
+case ${MODE:-1} in
+  1 | wipe) MODE=wipe ;;
+  2 | dual) MODE=dual ;;
+  *) die "invalid mode: $MODE" ;;
+esac
+
+echo
+lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL,TYPE
 echo
 read -rp "Main disk (e.g. /dev/nvme0n1): " MAIN_DISK
 [[ -b $MAIN_DISK ]] || die "$MAIN_DISK is not a block device"
+
+REUSE_ESP=""
+if [[ $MODE == dual ]]; then
+  check_gpt "$MAIN_DISK"
+  read -r esp_path esp_size < <(find_esp "$MAIN_DISK") || true
+  if [[ -n ${esp_path:-} ]]; then
+    if (( esp_size >= 512 * 1024 * 1024 )); then
+      read -rp "Reuse existing ESP $esp_path ($(( esp_size / 1024 / 1024 ))MiB) for /boot? It will NOT be formatted [Y/n]: " answer
+      [[ ${answer:-y} =~ ^[Yy] ]] && REUSE_ESP=$esp_path
+    else
+      echo "Existing ESP $esp_path is only $(( esp_size / 1024 / 1024 ))MiB (too small for NixOS kernels);"
+      echo "a separate 1GiB ESP will be created in the free space."
+    fi
+  fi
+fi
 
 GAMES_DISK="" DATA_DISK=""
 if [[ -f $REPO_SRC/$HW_DIR/disk3.nix ]]; then
@@ -104,41 +229,69 @@ for d in "$GAMES_DISK" "$DATA_DISK"; do
   [[ -n $d && $d == "$MAIN_DISK" ]] && die "$d is already used as the main disk"
 done
 [[ -n $GAMES_DISK && $GAMES_DISK == "$DATA_DISK" ]] && die "games and data disk must differ"
+if [[ $MODE == dual ]]; then
+  for d in "$GAMES_DISK" "$DATA_DISK"; do
+    [[ -n $d ]] && check_gpt "$d"
+  done
+fi
 
 read -rp "Path to sops age key (keys.txt, empty to skip): " AGE_KEY
 [[ -z $AGE_KEY || -f $AGE_KEY ]] || die "$AGE_KEY does not exist"
 
-confirm_wipe "$MAIN_DISK"
-[[ -n $GAMES_DISK ]] && confirm_wipe "$GAMES_DISK"
-[[ -n $DATA_DISK ]] && confirm_wipe "$DATA_DISK"
+if [[ $MODE == wipe ]]; then
+  confirm_wipe "$MAIN_DISK"
+  [[ -n $GAMES_DISK ]] && confirm_wipe "$GAMES_DISK"
+  [[ -n $DATA_DISK ]] && confirm_wipe "$DATA_DISK"
+else
+  # main: >= 20GiB for the root fs (+1GiB if a new ESP is needed)
+  main_min=$(( 20 * 1024 ))
+  [[ -z $REUSE_ESP ]] && main_min=$(( main_min + 1024 ))
+  confirm_free "$MAIN_DISK" "$main_min"
+  [[ -n $GAMES_DISK ]] && confirm_free "$GAMES_DISK" 1024
+  [[ -n $DATA_DISK ]] && confirm_free "$DATA_DISK" 1024
+fi
 
 umount -R "$MNT" 2>/dev/null || true
 
 # ---------- Partition + format ----------
-step "Partitioning $MAIN_DISK"
-wipefs -a "$MAIN_DISK"
-parted -s "$MAIN_DISK" -- \
-  mklabel gpt \
-  mkpart ESP fat32 1MiB 1GiB \
-  set 1 esp on \
-  mkpart nixos btrfs 1GiB 100%
-udevadm settle
-BOOT_PART=$(part "$MAIN_DISK" 1)
-ROOT_PART=$(part "$MAIN_DISK" 2)
-mkfs.fat -F 32 -n BOOT "$BOOT_PART"
+step "Partitioning $MAIN_DISK ($MODE mode)"
+if [[ $MODE == wipe ]]; then
+  wipefs -a "$MAIN_DISK"
+  parted -s "$MAIN_DISK" -- \
+    mklabel gpt \
+    mkpart ESP fat32 1MiB 1GiB \
+    set 1 esp on \
+    mkpart nixos btrfs 1GiB 100%
+  udevadm settle
+  BOOT_PART=$(part "$MAIN_DISK" 1)
+  ROOT_PART=$(part "$MAIN_DISK" 2)
+  mkfs.fat -F 32 -n BOOT "$BOOT_PART"
+else
+  ensure_gpt "$MAIN_DISK"
+  read -r FREE_START FREE_END < <(largest_free "$MAIN_DISK")
+  if [[ -n $REUSE_ESP ]]; then
+    BOOT_PART=$REUSE_ESP
+    echo "Reusing existing ESP $BOOT_PART (not formatted)"
+  else
+    BOOT_PART=$(mkpart_new "$MAIN_DISK" ESP fat32 "$FREE_START" $(( FREE_START + 1024 )))
+    parted -s "$MAIN_DISK" -- set "$(part_number "$BOOT_PART")" esp on
+    udevadm settle
+    mkfs.fat -F 32 -n NIXBOOT "$BOOT_PART"
+    FREE_START=$(( FREE_START + 1024 ))
+  fi
+  ROOT_PART=$(mkpart_new "$MAIN_DISK" nixos btrfs "$FREE_START" "$FREE_END")
+fi
 make_btrfs "$ROOT_PART" nixos @ @home @nix @log
 
 GAMES_PART="" DATA_PART=""
 if [[ -n $GAMES_DISK ]]; then
   step "Preparing games disk $GAMES_DISK"
-  single_partition "$GAMES_DISK" games
-  GAMES_PART=$(part "$GAMES_DISK" 1)
+  GAMES_PART=$(data_partition "$GAMES_DISK" games)
   make_btrfs "$GAMES_PART" games @games
 fi
 if [[ -n $DATA_DISK ]]; then
   step "Preparing data disk $DATA_DISK"
-  single_partition "$DATA_DISK" data
-  DATA_PART=$(part "$DATA_DISK" 1)
+  DATA_PART=$(data_partition "$DATA_DISK" data)
   make_btrfs "$DATA_PART" data @data
 fi
 

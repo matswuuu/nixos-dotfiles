@@ -54,7 +54,9 @@ in
       DisableFirefoxStudies = true;
       DisablePocket = true;
       DisableFeedbackCommands = true;
-      DisableFirefoxAccounts = true;
+      # Needed for Sync: sign-in uses a Mozilla account, but the data goes
+      # to the self-hosted server below (identity.sync.tokenserver.uri).
+      DisableFirefoxAccounts = false;
       DisableFormHistory = true;
       DontCheckDefaultBrowser = true;
       NoDefaultBookmarks = true;
@@ -203,6 +205,18 @@ in
         "extensions.webextensions.restrictedDomains" = "";
         "privacy.resistFingerprinting.block_mozAddonManager" = true;
         "browser.ctrlTab.sortByRecentlyUsed" = true;
+
+        "identity.sync.tokenserver.uri" = "https://firefox.matswuuu.dev/1.0/sync/1.5";
+        "services.sync.engine.history" = true;
+        "services.sync.engine.bookmarks" = false;
+        "services.sync.engine.tabs" = false;
+        "services.sync.engine.passwords" = false;
+        "services.sync.engine.addresses" = false;
+        "services.sync.engine.creditcards" = false;
+        "services.sync.engine.prefs" = false;
+        "services.sync.engine.addons" = false;
+        # Don't let the first sign-in offer to turn the others back on.
+        "services.sync.declinedEngines" = "bookmarks,tabs,passwords,addresses,creditcards,prefs,addons";
       };
     };
   };
