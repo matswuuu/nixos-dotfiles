@@ -1,0 +1,26 @@
+{
+  "94f85a3e-13cf-49e9-a79a-ee4624ac1c55": {
+    "aritti.dotenv": ".env files",
+    "aritti.gitlab": "GitLab",
+    "aritti.ideolog": "Ideolog",
+    "aritti.ignore": ".ignore",
+    "aritti.kube-explorer": "Kube Explorer",
+    "aritti.openapi": "OpenAPI",
+    "aritti.properties": "Properties",
+    "aritti.spring-beans": "Spring Beans Navigator",
+    "aritti.spring-boot": "Spring Boot Tools",
+    "aritti.spring-data": "Spring Data Tools",
+    "aritti.spring-initializr": "Spring Initializr Launcher",
+    "aritti.spring-integration": "Spring Structure Tools",
+    "aritti.spring-osgi": "Spring OSGi",
+    "aritti.spring-runtime": "Spring Runtime Insight",
+    "aritti.spring-security": "Spring Security Tools",
+    "aritti.spring-shell": "Spring Shell Tools",
+    "aritti.spring-web": "Spring Endpoints Tools",
+    "aritti.spring-ws": "Spring Web Services Tools",
+    "awmirs.markdawn": "Markdawn",
+    "dengliu.kubernetes": "Kubernetes",
+    "fsantomero.maven-helper": "Maven Helper",
+    "jiusi.statistic": "Statistic 代码统计"
+  }
+}

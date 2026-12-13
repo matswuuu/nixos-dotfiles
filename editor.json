@@ -1,0 +1,250 @@
+{
+  "editor": {
+    "codeStyle": {
+      "languages": {
+        "java": {
+          "hardWrapAt": 80
+        },
+        "json": {
+          "tabSize": 2
+        },
+        "jsonc": {
+          "tabSize": 2
+        }
+      }
+    },
+    "colorScheme": "custom-b6e7acaf-719b-4522-8851-595d82b94450",
+    "customSchemes": {
+      "custom-b6e7acaf-719b-4522-8851-595d82b94450": {
+        "attributes": {
+          "ansiBlack": {
+            "foreground": "#000000"
+          },
+          "ansiBlue": {
+            "foreground": "#3993d4"
+          },
+          "ansiBrightBlack": {
+            "foreground": "#595959"
+          },
+          "ansiBrightBlue": {
+            "foreground": "#1fb0ff"
+          },
+          "ansiBrightCyan": {
+            "foreground": "#00e5e5"
+          },
+          "ansiBrightGreen": {
+            "foreground": "#4fc414"
+          },
+          "ansiBrightMagenta": {
+            "foreground": "#ed7eed"
+          },
+          "ansiBrightRed": {
+            "foreground": "#ff4050"
+          },
+          "ansiBrightWhite": {
+            "foreground": "#ffffff"
+          },
+          "ansiBrightYellow": {
+            "foreground": "#e5bf00"
+          },
+          "ansiCyan": {
+            "foreground": "#00a3a3"
+          },
+          "ansiGreen": {
+            "foreground": "#5c962c"
+          },
+          "ansiMagenta": {
+            "foreground": "#a771bf"
+          },
+          "ansiRed": {
+            "foreground": "#f0524f"
+          },
+          "ansiWhite": {
+            "foreground": "#808080"
+          },
+          "ansiYellow": {
+            "foreground": "#a68a0d"
+          },
+          "caret": {
+            "foreground": "#bbbbbb"
+          },
+          "caretRow": {
+            "background": "#323232"
+          },
+          "className": {
+            "bold": false,
+            "foreground": "#949cbb",
+            "italic": false
+          },
+          "consoleBackground": {
+            "background": "#2b2b2b"
+          },
+          "constant": {
+            "bold": false,
+            "foreground": "#9876aa",
+            "italic": true
+          },
+          "docComment": {
+            "bold": false,
+            "foreground": "#629755",
+            "italic": true
+          },
+          "docCommentMarkup": {
+            "bold": false,
+            "foreground": "#77b767",
+            "italic": false
+          },
+          "docCommentTag": {
+            "bold": true,
+            "effect": "underline",
+            "effectColor": "#629755",
+            "foreground": "#629755",
+            "italic": true
+          },
+          "docCommentTagValue": {
+            "bold": false,
+            "foreground": "#8a653b",
+            "italic": false
+          },
+          "error": {
+            "effect": "wave",
+            "effectColor": "#bc3f3c"
+          },
+          "escape": {
+            "bold": false,
+            "foreground": "#cc7832",
+            "italic": false
+          },
+          "field": {
+            "bold": false,
+            "foreground": "#9876aa",
+            "italic": false
+          },
+          "folded": {
+            "background": "#3a3a3a",
+            "foreground": "#8c8c8c"
+          },
+          "functionCall": {
+            "bold": false,
+            "italic": false
+          },
+          "functionDeclaration": {
+            "bold": false,
+            "foreground": "#ffc66d",
+            "italic": false
+          },
+          "identifier": {
+            "bold": false,
+            "foreground": "#a9b7c6",
+            "italic": false
+          },
+          "identifierUnderCaret": {
+            "background": "#344134"
+          },
+          "identifierUnderCaretWrite": {
+            "background": "#40332b"
+          },
+          "indentGuide": {
+            "foreground": "#373737"
+          },
+          "inlay": {
+            "background": "#3b3b3b",
+            "foreground": "#787878"
+          },
+          "invalid": {
+            "bold": false,
+            "effect": "wave",
+            "effectColor": "#ff0000",
+            "foreground": "#6a8759",
+            "italic": false
+          },
+          "java.interface": {
+            "bold": false,
+            "foreground": "#81c8be",
+            "italic": false
+          },
+          "keyword": {
+            "bold": false,
+            "foreground": "#cc7832",
+            "italic": false
+          },
+          "kotlin.parameter": {
+            "bold": false,
+            "foreground": "#eed49f",
+            "italic": false
+          },
+          "lineComment": {
+            "bold": false,
+            "foreground": "#808080",
+            "italic": false
+          },
+          "lineNumber": {
+            "foreground": "#606366"
+          },
+          "lineNumberCaret": {
+            "foreground": "#a4a3a3"
+          },
+          "matchedBrace": {
+            "background": "#3b514d"
+          },
+          "metadata": {
+            "bold": false,
+            "foreground": "#bbb529",
+            "italic": false
+          },
+          "methodSeparator": {
+            "foreground": "#4d4d4d"
+          },
+          "number": {
+            "bold": false,
+            "foreground": "#6897bb",
+            "italic": false
+          },
+          "operator": {
+            "bold": false,
+            "italic": false
+          },
+          "rightMargin": {
+            "foreground": "#4d4d4d"
+          },
+          "searchResult": {
+            "background": "#155221"
+          },
+          "searchResultCurrent": {
+            "background": "#32593d"
+          },
+          "selection": {
+            "background": "#214283"
+          },
+          "string": {
+            "bold": false,
+            "foreground": "#6a8759",
+            "italic": false
+          },
+          "text": {
+            "background": "#2b2b2b",
+            "foreground": "#a9b7c6"
+          },
+          "todo": {
+            "bold": false,
+            "foreground": "#a8c023",
+            "italic": true
+          },
+          "unused": {
+            "foreground": "#72737a"
+          },
+          "whitespaces": {
+            "foreground": "#606060"
+          }
+        },
+        "name": "Dark",
+        "parent": "dark"
+      }
+    },
+    "softWrap": false,
+    "stickyScroll": false
+  },
+  "inspections": {
+    "default": {}
+  }
+}
