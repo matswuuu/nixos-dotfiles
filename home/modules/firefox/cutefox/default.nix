@@ -118,7 +118,7 @@ in
   fonts.fontconfig.enable = true;
 
   xdg.dataFile."cutefox/wallpapers" = {
-    source = ./wallpapers;
+    source = ../../../../wallpapers;
     recursive = true;
   };
 
