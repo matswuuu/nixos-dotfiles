@@ -32,7 +32,7 @@ in
   };
 
   # On Linux, Firefox binds tab selection to Alt+1..9; remap it to
-  # Ctrl+1..9 like on Windows/macOS.
+  # Ctrl+1..9 like on Windows/macOS. Also remaps the private window shortcut.
   config.firefox.extraPrefs = ''
     try {
       Services.obs.addObserver((win) => {
@@ -40,6 +40,17 @@ in
         const ids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => "key_selectTab" + n);
         ids.push("key_selectLastTab");
         for (const id of ids) doc.getElementById(id)?.setAttribute("modifiers", "accel");
+        // Ctrl+Shift+N opens a private window like in Chromium; drop the
+        // default Ctrl+Shift+N (reopen closed window) binding it would clash with.
+        doc.getElementById("key_undoCloseWindow")?.remove();
+        // The private window key's letter comes from Fluent (data-l10n-id), which would override
+        // a plain attribute change, so detach it from localization first.
+        const pb = doc.getElementById("key_privatebrowsing");
+        if (pb) {
+          pb.removeAttribute("data-l10n-id");
+          pb.setAttribute("key", "N");
+          pb.setAttribute("modifiers", "accel,shift");
+        }
         // Re-insert the keyset so Firefox rebuilds its key handlers.
         const keyset = doc.getElementById("mainKeyset");
         keyset?.parentNode.insertBefore(keyset, keyset.nextSibling);
