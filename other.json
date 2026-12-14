@@ -14,5 +14,10 @@
         "log": true
       }
     }
+  },
+  "vcs": {
+    "confirmation": {
+      "onDelete": "silently"
+    }
   }
 }
