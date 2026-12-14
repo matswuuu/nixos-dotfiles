@@ -1,4 +1,9 @@
-{ ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # Extensions are pulled straight from addons.mozilla.org via enterprise
@@ -20,11 +25,39 @@ in
 {
   imports = [ ./cutefox ];
 
-  # Default browser for CLI tools; desktop handlers live in the mimeapps module.
-  home.sessionVariables.BROWSER = "firefox";
+  # Autoconfig JS appended to mozilla.cfg; any module can contribute.
+  options.firefox.extraPrefs = lib.mkOption {
+    type = lib.types.lines;
+    default = "";
+  };
 
-  programs.firefox = {
+  # On Linux, Firefox binds tab selection to Alt+1..9; remap it to
+  # Ctrl+1..9 like on Windows/macOS.
+  config.firefox.extraPrefs = ''
+    try {
+      Services.obs.addObserver((win) => {
+        const doc = win.document;
+        const ids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => "key_selectTab" + n);
+        ids.push("key_selectLastTab");
+        for (const id of ids) doc.getElementById(id)?.setAttribute("modifiers", "accel");
+        // Re-insert the keyset so Firefox rebuilds its key handlers.
+        const keyset = doc.getElementById("mainKeyset");
+        keyset?.parentNode.insertBefore(keyset, keyset.nextSibling);
+      }, "browser-delayed-startup-finished");
+    } catch (e) {
+      Services.console.logStringMessage("tab shortcuts failed: " + e);
+    }
+  '';
+
+  # Default browser for CLI tools; desktop handlers live in the mimeapps module.
+  config.home.sessionVariables.BROWSER = "firefox";
+
+  config.programs.firefox = {
     enable = true;
+
+    package = pkgs.firefox.override (old: {
+      extraPrefs = (old.extraPrefs or "") + config.firefox.extraPrefs;
+    });
 
     policies = {
       DisableTelemetry = true;
@@ -91,6 +124,10 @@ in
         (extension "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}" "refined-github-")
         # Themes the browser from the wallpaper palette (see ./cutefox).
         (extension "pywalfox@frewacom.org" "pywalfox")
+        # Chrome-style area search, but with many engines (Google Lens, Bing,
+        # Yandex, TinEye, ...): right-click -> Search by Image -> "Capture"
+        # mode, drag over an area; or right-click an image directly.
+        (extension "{2e5ff8c8-32fe-46d0-9fc8-6b8986621f3c}" "search_by_image")
       ];
 
       Preferences = {
@@ -221,6 +258,10 @@ in
         "browser.translations.automaticallyPopup" = true;
         "browser.translations.alwaysTranslateLanguages" = "zh,zh-Hans,zh-Hant";
         "browser.translations.mostRecentTargetLanguages" = "en";
+
+        # Native "Search Image with Google Lens" on image right-click
+        # (needs Google as default engine, which it is above).
+        "browser.search.visualSearch.featureGate" = true;
 
         # Ctrl+Tab cycles tabs in most-recently-used order.
         "browser.ctrlTab.sortByRecentlyUsed" = true;

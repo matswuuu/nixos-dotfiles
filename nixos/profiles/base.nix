@@ -15,6 +15,7 @@
 
     ../services/blocky.nix
     ../services/openssh.nix
+    ../services/polkit.nix
     ../services/security.nix
     ../services/syncthing.nix
     ../services/udisk.nix
@@ -23,6 +24,7 @@
     ../programs/docker.nix
     ../programs/nix-ld.nix
     ../programs/fish/default.nix
+    ../programs/matswuuu-vpn.nix
     ../programs/ssh.nix
   ];
 }
