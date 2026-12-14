@@ -12,11 +12,11 @@
       "x-scheme-handler/tg" = "io.github.kukuruzka165.materialgram.desktop";
       "x-scheme-handler/tonsite" = "io.github.kukuruzka165.materialgram.desktop";
       "x-scheme-handler/ton" = "io.github.kukuruzka165.materialgram.desktop";
-      "text/html" = "google-chrome.desktop";
-      "x-scheme-handler/http" = "google-chrome.desktop";
-      "x-scheme-handler/https" = "google-chrome.desktop";
-      "x-scheme-handler/about" = "google-chrome.desktop";
-      "x-scheme-handler/unknown" = "google-chrome.desktop";
+      "text/html" = "firefox.desktop";
+      "x-scheme-handler/http" = "firefox.desktop";
+      "x-scheme-handler/https" = "firefox.desktop";
+      "x-scheme-handler/about" = "firefox.desktop";
+      "x-scheme-handler/unknown" = "firefox.desktop";
       "x-scheme-handler/jetbrains" = "jetbrainsd.desktop";
       "x-scheme-handler/insomnia" = "insomnia.desktop";
       "x-scheme-handler/bitwarden" = "bitwarden.desktop";

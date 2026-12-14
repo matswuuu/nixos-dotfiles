@@ -65,7 +65,7 @@ output "DP-2" {
 }
 
 window-rule {
-    match app-id="google-chrome"
+    match app-id="firefox"
     open-on-workspace "1";
 }
 
@@ -97,7 +97,7 @@ window-rule {
     open-on-workspace "6";
 }
 
-spawn-at-startup "google-chrome-stable"
+spawn-at-startup "firefox"
 spawn-at-startup "vesktop"
 spawn-at-startup "materialgram"
 spawn-at-startup "obsidian"

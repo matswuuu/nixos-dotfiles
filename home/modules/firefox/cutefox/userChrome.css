@@ -1,0 +1,479 @@
+/* cutefox: soft, rounded browser UI on top of the current wallpaper.
+   --cute-* (wallpaper, bg, fg, accent, accent2) come from theme.css, which
+   is regenerated on every rotation and reloaded live; base colors of
+   toolbars, fields and popups come from the Pywalfox theme. */
+
+:root {
+  --cute-soft: color-mix(in srgb, var(--cute-accent, #f5a3c7) 28%, transparent);
+  --cute-glow: color-mix(in srgb, var(--cute-accent, #f5a3c7) 45%, transparent);
+  --cute-font: "Nunito", "Quicksand", sans-serif;
+  --toolbarbutton-border-radius: 10px !important;
+}
+
+/* Rounded font across the browser UI (web pages keep theirs). */
+#navigator-toolbox,
+#sidebar-main,
+#sidebar-box,
+menupopup,
+panel,
+findbar,
+#statuspanel {
+  font-family: var(--cute-font) !important;
+}
+
+/* ---------- Wallpaper behind the whole window ---------- */
+
+#main-window {
+  background-color: var(--cute-bg) !important;
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent)
+    ),
+    var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  /* Size and place it against the window itself, not the root box: the root
+     box grows while the expanded launcher hangs over the page, which would
+     rescale and shift the wallpaper on every hover. */
+  background-attachment: fixed !important;
+}
+
+/* Firefox paints the opaque toolbox color on <body>, over the root, which
+   would hide the wallpaper behind every toolbar and the tabs. */
+#main-window > body,
+#main-window #navigator-toolbox,
+#main-window #titlebar,
+#main-window #TabsToolbar,
+#main-window #nav-bar,
+#main-window #PersonalToolbar,
+#main-window #browser,
+#main-window #sidebar-main,
+#main-window #sidebar-box,
+#main-window #sidebar-splitter,
+#main-window #tabbrowser-tabpanels {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Expand-on-hover: the expanded launcher (#sidebar-container) floats over
+   the page and Firefox paints it with its own opaque toolbox color and a
+   100vw x 100vh background, with square corners, pinned to the window edges.
+   Paint the launcher with the exact same wallpaper layers as the window,
+   pinned to the window (fixed), so the wallpaper lines up pixel for pixel
+   and looks like one continuous layer under everything. The tabs themselves
+   (sidebar-main) then sit on it as a tinted rounded card, inset from the
+   edges so the wallpaper shows all around it. */
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] {
+  color: inherit !important;
+  background-color: var(--cute-bg) !important;
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent)
+    ),
+    var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* The expanded launcher covers the page's edge with a straight, square edge,
+   so the page seems to lose its rounded corners there. A strip just outside
+   the launcher paints the same wallpaper, masked down to two corner fillets
+   at the page's top and bottom, which carve the rounding back in. */
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded]::after {
+  --cute-radius: 16px;
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: var(--cute-gap) !important;
+  inset-inline-start: 100% !important;
+  width: var(--cute-radius) !important;
+  pointer-events: none !important;
+  background-color: var(--cute-bg) !important;
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent)
+    ),
+    var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  mask-image:
+    radial-gradient(circle at 100% 100%, transparent calc(var(--cute-radius) - .5px), #000 var(--cute-radius)),
+    radial-gradient(circle at 100% 0, transparent calc(var(--cute-radius) - .5px), #000 var(--cute-radius)) !important;
+  mask-size: var(--cute-radius) var(--cute-radius) !important;
+  mask-position: top left, bottom left !important;
+  mask-repeat: no-repeat !important;
+}
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded][sidebar-positionend]::after {
+  inset-inline-start: auto !important;
+  inset-inline-end: 100% !important;
+  mask-image:
+    radial-gradient(circle at 0 100%, transparent calc(var(--cute-radius) - .5px), #000 var(--cute-radius)),
+    radial-gradient(circle at 0 0, transparent calc(var(--cute-radius) - .5px), #000 var(--cute-radius)) !important;
+  mask-position: top right, bottom right !important;
+}
+
+/* The tabs are a rounded card in both states, collapsed and expanded, with
+   the same insets, so nothing jumps on hover. No top gap: the floating nav
+   bar's bottom margin already separates them. */
+:root {
+  /* One spacing for every floating card: top bar, tabs and page keep this
+     much space from the window edges and from each other. */
+  --cute-gap: 15px;
+  --cute-launcher-gap: var(--cute-gap);
+  /* Shared tint of the top bar and tabs cards. */
+  --cute-card-bg: color-mix(in srgb, var(--cute-bg, #1e1e2e) 45%, transparent);
+}
+/* Matched by tag: the tabs are the <sidebar-main> element inside
+   #sidebar-container in both states, so this holds collapsed and expanded. */
+#main-window #sidebar-container > sidebar-main,
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] > sidebar-main {
+  margin: 0 var(--cute-launcher-gap) var(--cute-launcher-gap) !important;
+  /* Light tint only: the wallpaper (the window's when collapsed, the one
+     painted on #sidebar-container when expanded) shows through, while the
+     page underneath stays hidden by that layer. */
+  background: var(--cute-card-bg) !important;
+  border-radius: 16px !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+}
+/* Firefox animates the hover expansion with a view transition that snapshots
+   the launcher, and a fixed background isn't painted relative to the window
+   inside that snapshot, so the wallpaper jumps in size while it animates.
+   Leave the launcher out of the transition (the root isn't captured either,
+   so nothing is snapshotted and the transition is a no-op) and animate the
+   live launcher instead: it opens at full width and a clip reveals it from
+   the collapsed width, so the labels stay put like Firefox's own animation
+   and the wallpaper is painted normally the whole time. The final clip
+   reaches past the edges so the shadow isn't cut off. */
+:root:active-view-transition-type(expand-on-hover) #sidebar-container {
+  view-transition-name: none !important;
+}
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] {
+  animation: cute-launcher-reveal var(--sidebar-expand-on-hover-duration, 200ms)
+             var(--sidebar-motion-easing, cubic-bezier(.2, 0, 0, 1));
+}
+@keyframes cute-launcher-reveal {
+  from { clip-path: inset(0 calc(100% - var(--sidebar-launcher-collapsed-width, 48px)) 0 0); }
+  to   { clip-path: inset(-40px); }
+}
+#main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded][sidebar-positionend] {
+  animation-name: cute-launcher-reveal-end;
+}
+@keyframes cute-launcher-reveal-end {
+  from { clip-path: inset(0 0 0 calc(100% - var(--sidebar-launcher-collapsed-width, 48px))); }
+  to   { clip-path: inset(-40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-window[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] {
+    animation: none;
+  }
+}
+
+/* The tab box only reserves the page area, inset from the window edges.
+   Firefox paints a solid color behind each page; drop it so the see-through
+   new tab page shows the wallpaper (other pages paint their own background). */
+#main-window #tabbrowser-tabbox {
+  --tabpanel-background-color: transparent !important;
+  /* No gap on the tabs side: the tabs card's own margin already spaces them. */
+  margin: 0 var(--cute-gap) var(--cute-gap) 0 !important;
+  /* No frame of its own: the gap around the find bar shows the window's
+     tinted wallpaper, like the gaps around the other cards. */
+  background: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+/* Firefox rounds, clips, outlines and shades .browserContainer, which also
+   holds the find bar, so the find bar would end up inside the page card.
+   Strip that frame; the page (.browserStack) is the card instead, and the
+   find bar floats as its own card below it. */
+#main-window #tabbrowser-tabpanels .browserContainer {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+/* The page floats as a rounded card over the wallpaper. */
+#main-window #tabbrowser-tabpanels .browserContainer > .browserStack {
+  /* The page card shows the wallpaper untinted (the dark overlay is only for
+     the chrome around it). Pinned to the window like the window's own copy,
+     so it still lines up with it exactly. */
+  background-color: var(--cute-bg) !important;
+  background-image: var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  border-radius: 16px !important;
+  overflow: clip !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  /* Drawn just inside the edge: outside it, the outline would peek out
+     above and below the expanded launcher where it covers the page. */
+  outline-offset: -1.5px !important;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+}
+#main-window #tabbrowser-tabbox[sidebar-positionend] {
+  margin-inline: var(--cute-gap) 0 !important;
+}
+#main-window #sidebar-container[hidden] ~ #tabbrowser-tabbox {
+  margin-inline: var(--cute-gap) !important;
+}
+/* Expanded, the launcher leaves the layout and Firefox pushes the page over
+   by the collapsed width so it doesn't move. The margin above would cancel
+   that, so restore it. Firefox measures that width on #sidebar-container,
+   so it already includes the tabs card's margins. */
+#main-window[sidebar-expand-on-hover] #tabbrowser-tabbox[sidebar-launcher-expanded]:not([sidebar-panel-open]):not([sidebar-positionend]) {
+  margin-inline-start: var(--sidebar-launcher-collapsed-width) !important;
+}
+#main-window[sidebar-expand-on-hover] #tabbrowser-tabbox[sidebar-launcher-expanded][sidebar-positionend]:not([sidebar-panel-open]) {
+  margin-inline-end: var(--sidebar-launcher-collapsed-width) !important;
+}
+
+/* ---------- Nav bar ---------- */
+
+/* The top bar floats as a rounded card too, inset from the window edges and
+   kept apart from the page card below. No overflow clip: the URL bar results
+   popup has to spill out of it. */
+#main-window #navigator-toolbox #nav-bar {
+  margin: var(--cute-gap) !important;
+  padding-inline: 6px !important;
+  padding-block: 2px !important;
+  border-radius: 16px !important;
+  /* Same light tint over the wallpaper as the tabs card. */
+  background: var(--cute-card-bg) !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+}
+/* The toolbox draws a separator line under the toolbars; it would show as a
+   stray stripe below the floating bar. */
+#main-window #navigator-toolbox {
+  border-bottom: none !important;
+}
+
+toolbarbutton:not([disabled]):hover > .toolbarbutton-icon,
+toolbarbutton:not([disabled]):hover > .toolbarbutton-badge-stack {
+  background-color: var(--cute-soft) !important;
+}
+toolbarbutton:not([disabled]):hover > .toolbarbutton-icon,
+toolbarbutton:not([disabled]):hover > .toolbarbutton-badge-stack > .toolbarbutton-icon {
+  fill: var(--cute-accent) !important;
+}
+
+/* No sidebar toggle ("Expand/Collapse sidebar"): the vertical tabs already
+   expand on hover. */
+#sidebar-button {
+  display: none !important;
+}
+
+/* Glassy pill URL bar. */
+#urlbar-background {
+  border-radius: 999px !important;
+  border: 1px solid var(--cute-soft) !important;
+  background-color: color-mix(in srgb, var(--cute-bg, #1e1e2e) 55%, transparent) !important;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+#urlbar[open] > #urlbar-background {
+  border-radius: 18px !important;
+  background-color: var(--cute-bg) !important;
+}
+#urlbar[focused] > #urlbar-background {
+  outline: none !important;
+  border-color: var(--cute-accent) !important;
+  box-shadow: none !important;
+}
+#urlbar-input::placeholder {
+  color: color-mix(in srgb, var(--cute-accent) 75%, currentColor) !important;
+  opacity: .9 !important;
+}
+#urlbar-input::selection {
+  background-color: var(--cute-glow) !important;
+}
+.urlbarView-row[selected] {
+  border-radius: 12px !important;
+  background-color: var(--cute-soft) !important;
+}
+#identity-box, #tracking-protection-icon-container, #page-action-buttons > * {
+  border-radius: 999px !important;
+}
+
+/* ---------- Vertical tabs ---------- */
+
+.tabbrowser-tab .tab-background {
+  border-radius: 12px !important;
+  transition: background-color .2s ease, box-shadow .2s ease, transform .15s ease !important;
+}
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--cute-soft) !important;
+  transform: scale(1.03);
+}
+.tabbrowser-tab[selected] .tab-background {
+  background-color: color-mix(in srgb, var(--cute-bg, #1e1e2e) 55%, transparent) !important;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cute-accent) 50%, transparent),
+    color-mix(in srgb, var(--cute-accent2, var(--cute-accent)) 15%, transparent)
+  ) !important;
+  box-shadow: none !important;
+}
+.tabbrowser-tab[selected] .tab-label {
+  font-weight: 700 !important;
+}
+/* Tabs playing audio hop gently. */
+.tabbrowser-tab[soundplaying] .tab-icon-image {
+  animation: cute-hop 1s ease-in-out infinite;
+}
+@keyframes cute-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.tab-throbber, .tab-sharing-icon-overlay, .tab-icon-overlay[soundplaying] {
+  fill: var(--cute-accent) !important;
+  color: var(--cute-accent) !important;
+}
+#tabs-newtab-button, #vertical-tabs-newtab-button {
+  border-radius: 12px !important;
+}
+
+/* ---------- Menus and panels ---------- */
+
+/* Panel variables stay on popups only; setting them on :root breaks the
+   URL bar. */
+menupopup,
+panel {
+  --panel-border-radius: 16px !important;
+  --panel-border-color: var(--cute-soft) !important;
+}
+menupopup > menuitem,
+menupopup > menu {
+  border-radius: 10px !important;
+  margin-inline: 4px !important;
+}
+menupopup > menuitem[_moz-menuactive],
+menupopup > menu[_moz-menuactive] {
+  background-color: var(--cute-soft) !important;
+}
+menuseparator {
+  border-color: var(--cute-soft) !important;
+}
+.subviewbutton,
+.toolbaritem-combined-buttons > .subviewbutton,
+.panel-subview-body .subviewbutton {
+  border-radius: 10px !important;
+}
+.subviewbutton:not([disabled]):hover {
+  background-color: var(--cute-soft) !important;
+}
+button.footer-button, .panel-footer > button, .popup-notification-primary-button {
+  border-radius: 999px !important;
+}
+.popup-notification-primary-button,
+.footer-button[default] {
+  background-color: var(--cute-accent) !important;
+  color: var(--cute-bg) !important;
+}
+
+/* ---------- Find bar, link preview, sidebar ---------- */
+
+/* The find bar is a floating card like the top bar and tabs, kept apart from
+   the page by the usual gap. Firefox hides it by sliding it down with a
+   negative margin-bottom equal to its height, so the hidden state widens that
+   by the gap, and its top border is dropped from that height too. Only a top
+   margin: the page area's own margins already give the same gap to the
+   window's edges. */
+#main-window .browserContainer > findbar {
+  --findbar-border-top-width: 0px !important;
+  margin: var(--cute-gap) 0 0 !important;
+  padding-inline: 6px !important;
+  border: none !important;
+  border-radius: 16px !important;
+  /* Shorthand, so the theme's toolbox image is dropped as well. */
+  background: var(--cute-card-bg) !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  outline-offset: -1.5px !important;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+}
+#main-window .browserContainer > findbar[hidden] {
+  margin-bottom: calc(-1 * (var(--findbar-height) + var(--cute-gap))) !important;
+}
+/* The expanded launcher floats over the page's start edge and would cover
+   the find bar there, so the find bar steps aside: by the launcher's extra
+   width, which leaves the usual gap to the tabs card. --cute-launcher-width
+   (the launcher's current width) is kept up to date by autoconfig (see
+   default.nix); without it the offset is 0. */
+#main-window[sidebar-expand-on-hover] #tabbrowser-tabbox[sidebar-launcher-expanded]:not([sidebar-panel-open]):not([sidebar-positionend]) .browserContainer > findbar {
+  margin-inline-start: calc(var(--cute-launcher-width, var(--sidebar-launcher-collapsed-width, 0px)) - var(--sidebar-launcher-collapsed-width, 0px)) !important;
+}
+#main-window[sidebar-expand-on-hover] #tabbrowser-tabbox[sidebar-launcher-expanded][sidebar-positionend]:not([sidebar-panel-open]) .browserContainer > findbar {
+  margin-inline-end: calc(var(--cute-launcher-width, var(--sidebar-launcher-collapsed-width, 0px)) - var(--sidebar-launcher-collapsed-width, 0px)) !important;
+}
+/* It moves in step with the launcher's reveal. Firefox's own transition
+   (slide in and out on open and close) is restated, since adding to it means
+   replacing it, along with its no-animation cases. */
+#main-window .browserContainer > findbar {
+  transition-property: margin-bottom, visibility, margin-inline !important;
+  transition-duration: 150ms, 0s, var(--sidebar-expand-on-hover-duration, 200ms) !important;
+  transition-timing-function: ease-in-out, linear, var(--sidebar-motion-easing, cubic-bezier(.2, 0, 0, 1)) !important;
+  transition-delay: 0s !important;
+}
+#main-window .browserContainer > findbar[hidden] {
+  transition-delay: 0s, 150ms, 0s !important;
+}
+#main-window .browserContainer > findbar[noanim],
+#main-window #tabbrowser-tabpanels.letterboxing .browserContainer > findbar {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-window .browserContainer > findbar {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+/* Pill search field, matching the URL bar. */
+.findbar-textbox {
+  border-radius: 999px !important;
+  border: 1px solid var(--cute-soft) !important;
+  background-color: color-mix(in srgb, var(--cute-bg, #1e1e2e) 55%, transparent) !important;
+  outline: none !important;
+}
+.findbar-textbox:focus {
+  border-color: var(--cute-accent) !important;
+}
+.findbar-textbox::selection {
+  background-color: var(--cute-glow) !important;
+}
+findbar .checkbox-check {
+  border-radius: 6px !important;
+}
+findbar .findbar-find-previous,
+findbar .findbar-find-next,
+findbar .findbar-closebutton {
+  border-radius: 999px !important;
+}
+
+#statuspanel-label {
+  margin: 0 0 6px 6px !important;
+  padding: 3px 12px !important;
+  border: 1px solid var(--cute-glow) !important;
+  border-radius: 999px !important;
+  background-color: var(--cute-bg) !important;
+  color: var(--cute-fg) !important;
+}
+
+#sidebar-box, #sidebar {
+  border-radius: 16px !important;
+}
+
+/* Chrome scrollbars (menus, sidebar, URL bar results). */
+:root {
+  scrollbar-color: var(--cute-glow) transparent;
+}

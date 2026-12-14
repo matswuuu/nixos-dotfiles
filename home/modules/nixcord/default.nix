@@ -1,7 +1,6 @@
 {
   programs.nixcord = {
     enable = true;
-    #discord.vencord.enable = true;
     discord.equicord.enable = true;
     vesktop.enable = true;
 

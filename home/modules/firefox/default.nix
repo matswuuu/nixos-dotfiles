@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 
 let
   # Extensions are pulled straight from addons.mozilla.org via enterprise
@@ -18,36 +18,13 @@ let
   };
 in
 {
-  # Tridactyl: Vim-style keyboard control. The native messenger lets it
-  # read this rc file, so the config stays declarative.
-  xdg.configFile."tridactyl/tridactylrc".text = ''
-    " Drop settings changed at runtime; this file is the source of truth.
-    sanitise tridactyllocal tridactylsync
+  imports = [ ./cutefox ];
 
-    colourscheme dark
-    set modeindicator true
-    set smoothscroll true
-    set hintchars asdfghjkl
-    set searchengine duckduckgo
-
-    " Tab management (J/K switch tabs by default)
-    bind gJ tabmove -1
-    bind gK tabmove +1
-    bind gp pin
-    bind gm mute toggle
-
-    " Vim-style find on page
-    bind / fillcmdline find
-    bind ? fillcmdline find -?
-    bind n findnext 1
-    bind N findnext -1
-    bind ,<Space> nohlsearch
-  '';
+  # Default browser for CLI tools; desktop handlers live in the mimeapps module.
+  home.sessionVariables.BROWSER = "firefox";
 
   programs.firefox = {
     enable = true;
-
-    nativeMessagingHosts = [ pkgs.tridactyl-native ];
 
     policies = {
       DisableTelemetry = true;
@@ -58,7 +35,8 @@ in
       # to the self-hosted server below (identity.sync.tokenserver.uri).
       DisableFirefoxAccounts = false;
       DisableFormHistory = true;
-      DontCheckDefaultBrowser = true;
+      RequestedLocales = [ "en-US" ];
+      DontCheckDefaultBrowser = true; # default is set declaratively via xdg.mimeApps
       NoDefaultBookmarks = true;
       OfferToSaveLogins = false;
       PasswordManagerEnabled = false; # Bitwarden handles this
@@ -107,7 +85,12 @@ in
         (extension "uBlock0@raymondhill.net" "ublock-origin")
         (extension "{446900e4-71c2-419f-a6a7-df9c091e268b}" "bitwarden-password-manager")
         (extension "sponsorBlocker@ajay.app" "sponsorblock")
-        (extension "tridactyl.vim@cmcaine.co.uk" "tridactyl-vim")
+        # Firefox has no equivalent of Chrome's "Auto Dark Mode for Web
+        # Contents" flag; Dark Reader darkens sites that lack a dark theme.
+        (extension "addon@darkreader.org" "darkreader")
+        (extension "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}" "refined-github-")
+        # Themes the browser from the wallpaper palette (see ./cutefox).
+        (extension "pywalfox@frewacom.org" "pywalfox")
       ];
 
       Preferences = {
@@ -123,13 +106,33 @@ in
       id = 0;
       isDefault = true;
 
-      # catppuccin (autoEnable) themes Firefox via extension settings.
+      # Theme comes from Pywalfox (./cutefox); catppuccin is off for Firefox.
       extensions.force = true;
 
       search = {
         force = true;
-        default = "ddg";
-        privateDefault = "ddg";
+        default = "google";
+        privateDefault = "google";
+        order = [ "google" ];
+        # Hide every other built-in engine so Google is the only one.
+        engines = builtins.listToAttrs (
+          map
+            (id: {
+              name = id;
+              value.metaData.hidden = true;
+            })
+            [
+              "bing"
+              "ddg"
+              "wikipedia"
+              "ebay"
+              "amazondotcom-us"
+              "perplexity"
+              "qwant"
+              "ecosia"
+              "startpage"
+            ]
+        );
       };
 
       settings = {
@@ -200,10 +203,26 @@ in
         "sidebar.visibility" = "expand-on-hover";
         "browser.toolbars.bookmarks.visibility" = "never";
 
-        # Keyboard-only use: let Tridactyl run on addons.mozilla.org too,
-        # and make Ctrl+Tab cycle tabs in most-recently-used order.
-        "extensions.webextensions.restrictedDomains" = "";
-        "privacy.resistFingerprinting.block_mozAddonManager" = true;
+        # Dark mode: dark browser UI, and sites/internal pages get
+        # prefers-color-scheme: dark regardless of the system theme.
+        "ui.systemUsesDarkTheme" = 1;
+        "layout.css.prefers-color-scheme.content-override" = 0;
+        "browser.theme.content-theme" = 0;
+        "browser.theme.toolbar-theme" = 0;
+
+        # Language: English UI and English requested from sites.
+        "intl.locale.requested" = "en-US";
+        "intl.accept_languages" = "en-US, en";
+        "intl.regional_prefs.use_os_locales" = false;
+        "privacy.spoof_english" = 2;
+
+        # Built-in (local) translation: always translate Chinese to English.
+        "browser.translations.enable" = true;
+        "browser.translations.automaticallyPopup" = true;
+        "browser.translations.alwaysTranslateLanguages" = "zh,zh-Hans,zh-Hant";
+        "browser.translations.mostRecentTargetLanguages" = "en";
+
+        # Ctrl+Tab cycles tabs in most-recently-used order.
         "browser.ctrlTab.sortByRecentlyUsed" = true;
 
         "identity.sync.tokenserver.uri" = "https://firefox.matswuuu.dev/1.0/sync/1.5";

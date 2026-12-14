@@ -1,0 +1,88 @@
+/* cutefox for page content. --cute-* come from theme.css (live). */
+
+/* Every site: accent scrollbars, selection, form controls and caret. */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--cute-accent, #f5a3c7) 70%, transparent) transparent !important;
+  accent-color: var(--cute-accent, #f5a3c7);
+}
+::selection {
+  background-color: color-mix(in srgb, var(--cute-accent, #f5a3c7) 50%, transparent) !important;
+}
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--cute-accent, #f5a3c7) !important;
+}
+
+/* Firefox's own pages (settings, add-ons, about:config, downloads, …). */
+@-moz-document regexp("about:(preferences|settings|addons|config|downloads|support|profiles|processes|policies|logins|certificate|debugging|privatebrowsing|home|welcome|rights|license|telemetry|protections|translations|sessionrestore|unloads|memory|networking|third-party|webrtc|crashes|compat|serviceworkers|keyboard)(#.*|\\?.*)?") {
+  :root {
+    --color-accent-primary: var(--cute-accent) !important;
+    --color-accent-primary-hover: color-mix(in srgb, var(--cute-accent) 85%, white) !important;
+    --color-accent-primary-active: color-mix(in srgb, var(--cute-accent) 70%, white) !important;
+    --color-accent-primary-selected: var(--cute-accent) !important;
+    --in-content-accent-color: var(--cute-accent) !important;
+    --in-content-accent-color-active: color-mix(in srgb, var(--cute-accent) 70%, white) !important;
+    --in-content-primary-button-background: var(--cute-accent) !important;
+    --in-content-primary-button-background-hover: color-mix(in srgb, var(--cute-accent) 85%, white) !important;
+    --in-content-primary-button-background-active: color-mix(in srgb, var(--cute-accent) 70%, white) !important;
+    --in-content-primary-button-text-color: var(--cute-bg) !important;
+    --button-text-color-primary: var(--cute-bg) !important;
+    --focus-outline-color: var(--cute-accent) !important;
+    --link-color: var(--cute-accent2) !important;
+    --link-color-hover: var(--cute-accent) !important;
+    --border-radius-small: 8px !important;
+    --border-radius-medium: 14px !important;
+    --border-radius-large: 18px !important;
+    --button-border-radius: 999px !important;
+    --background-color-box: color-mix(in srgb, var(--cute-bg) 75%, transparent) !important;
+    --in-content-box-background: color-mix(in srgb, var(--cute-bg) 75%, transparent) !important;
+    --in-content-page-background: transparent !important;
+    --background-color-canvas: transparent !important;
+    font-family: "Nunito", "Quicksand", sans-serif !important;
+  }
+
+  /* Tinted wallpaper behind the page. */
+  html {
+    background-color: var(--cute-bg) !important;
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--cute-bg) 82%, transparent),
+        color-mix(in srgb, var(--cute-bg) 82%, transparent)
+      ),
+      var(--cute-wall, none) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+  }
+  body {
+    background: transparent !important;
+  }
+
+  button,
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="url"],
+  moz-button,
+  moz-select {
+    border-radius: 999px !important;
+  }
+  .card,
+  addon-card .card,
+  groupbox,
+  .info-box-container,
+  table {
+    border-radius: 18px !important;
+  }
+  h1,
+  .header-name,
+  .main-heading {
+    color: var(--cute-accent) !important;
+  }
+  h1::after,
+  .header-name::after {
+    content: " ♡";
+    font-size: .8em;
+  }
+}
