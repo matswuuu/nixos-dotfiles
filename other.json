@@ -12,6 +12,10 @@
       "system": {
         "display": "none",
         "log": true
+      },
+      "tools": {
+        "display": "none",
+        "log": true
       }
     }
   },
