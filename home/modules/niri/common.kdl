@@ -155,4 +155,4 @@ layer-rule {
     place-within-backdrop true
 }
 
-spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "text" "--watch" "clipman-cli" "store"

@@ -26,8 +26,8 @@ binds {
     Ctrl+Print { spawn "mtsw-shot" "screen" "-c"; }
     Alt+Print { spawn "mtsw-shot" "window" "-c"; }
 
-    // Clipboard history
-    Mod+V { spawn "sh" "-c" "cliphist list | wofi --dmenu | cliphist decode | wl-copy"; }
+    // Clipboard history (Clipman, synced via clipboard.matswuuu.dev)
+    Mod+V { spawn "clipman-cli" "pick"; }
 
     // Quickshell
     Mod+Shift+R { spawn "sh" "-c" "pkill quickshell; quickshell -p ~/.config/mtsw-bar/src/shell.qml"; }

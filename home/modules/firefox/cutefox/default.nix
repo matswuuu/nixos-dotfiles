@@ -6,7 +6,7 @@
 #     --cute-* variables used by userChrome.css and userContent.css.
 #     Both @import it, so it applies at startup; autoconfig also re-registers
 #     it on every change, so a rotation shows up without a restart.
-#   - telegram.py builds a matching Telegram (materialgram) theme,
+#   - telegram.py builds a matching Telegram (matswuuugram) theme,
 #   - discord.css (on top of midnight) does the same for Discord/Vesktop.
 #   - opencode.py builds a matching OpenCode CLI theme (colors only).
 # Only Firefox, Telegram, Discord and OpenCode follow the wallpaper; the
@@ -33,9 +33,8 @@ let
   # Telegram follows the wallpaper too: telegram.py turns the palette and
   # wallpaper into a .tdesktop-theme at this path. matswuuugram-desktop has
   # it set as its night theme declaratively (programs.matswuuugram.settings
-  # below); in materialgram, apply it once by hand: Settings -> Chat
-  # Settings -> Chat background -> "Choose from file". Telegram then watches
-  # the applied path and re-applies it whenever a rotation replaces it.
+  # below). Telegram watches the applied path and re-applies it whenever a
+  # rotation replaces it.
   telegramTheme = "${dataDir}/cutefox.tdesktop-theme";
   # Discord follows it as well: cutefox-rotate writes discord.css plus the
   # current colors as cutefox.css into each client's Vencord/Equicord themes
@@ -72,17 +71,63 @@ let
     }
   '';
 
-  # materialgram's own dark theme, the palette telegram.py recolors.
+  # The palette telegram.py recolors: materialgram's "Google Dark" theme,
+  # taken from its source tarball (materialgram itself isn't installed).
   telegramBase = pkgs.runCommand "cutefox-telegram-base" { nativeBuildInputs = [ pkgs.unzip ]; } ''
     unzip -p ${lib.escapeShellArg "${pkgs.materialgram.unwrapped.src}/Telegram/Resources/Google Dark.tdesktop-theme"} colors.tdesktop-theme > $out
+  '';
+
+  # Wallpaper sources (cutefox.wallpapers.day / .night), one per line. Nix
+  # paths are copied into the store; string paths are read at runtime, so
+  # they can point at folders outside the repo.
+  wallCfg = config.cutefox.wallpapers;
+  sourcesFile =
+    period:
+    pkgs.writeText "cutefox-${period}-wallpapers" (lib.concatMapStrings (p: "${p}\n") wallCfg.${period});
+  daySources = sourcesFile "day";
+  nightSources = sourcesFile "night";
+
+  # Shell helpers shared by cutefox-rotate and cutefox-wall:
+  #   images <sources file>  every image in those sources (files as-is,
+  #                          folders searched recursively), sorted
+  #   period                 "day" or "night" for the current hour
+  wallHelpers = ''
+    images() {
+      local src
+      while IFS= read -r src; do
+        [ -n "$src" ] || continue
+        if [ -d "$src" ]; then
+          find -L "$src" -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \)
+        elif [ -f "$src" ]; then
+          printf '%s\n' "$src"
+        else
+          echo "cutefox: no such wallpaper source: $src" >&2
+        fi
+      done < "$1" | sort -u
+    }
+    period() {
+      local hour
+      hour=$((10#$(date +%H)))
+      if [ "$hour" -ge ${toString wallCfg.dayStart} ] && [ "$hour" -lt ${toString wallCfg.nightStart} ]; then
+        echo day
+      else
+        echo night
+      fi
+    }
+    day_sources=${daySources}
+    night_sources=${nightSources}
   '';
 
   # Picks a wallpaper, generates its palette with pywal (colors only: no
   # wallpaper, terminal or tty changes), writes theme.css and tells Pywalfox
   # to re-theme the running browser.
-  #   cutefox-rotate          random different wallpaper (what the timer runs)
+  #   cutefox-rotate          random different wallpaper from the current
+  #                           period's set, day or night (what the timer runs)
   #   cutefox-rotate refresh  re-apply the current one
-  #   cutefox-rotate <name>   a specific file from the wallpapers folder
+  #   cutefox-rotate <name>   a specific one from either set (file name,
+  #                           extension optional, or a full path)
+  # For switching by hand use cutefox-wall (below), which also resets the timer.
   rotate = pkgs.writeShellApplication {
     name = "cutefox-rotate";
     runtimeInputs = with pkgs; [
@@ -100,15 +145,25 @@ let
       theme=${lib.escapeShellArg themeCss}
       cache="''${XDG_CACHE_HOME:-$HOME/.cache}"
       current="$(cat "$data/current" 2>/dev/null || true)"
+      ${wallHelpers}
 
-      mapfile -t walls < <(find -L "$data/wallpapers" -maxdepth 1 -type f \
-        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
+      now="$(period)"
+      if [ "$now" = day ]; then sources="$day_sources"; else sources="$night_sources"; fi
+      mapfile -t walls < <(images "$sources")
       if [ "''${#walls[@]}" -eq 0 ]; then
-        echo "cutefox: no wallpapers in $data/wallpapers" >&2
+        echo "cutefox: no $now wallpapers (cutefox.wallpapers.$now)" >&2
         exit 1
       fi
 
-      case "''${1:-next}" in
+      # A pick left by cutefox-wall, which then starts the service so the
+      # timer's 5 minutes count from this switch.
+      choice="''${1:-next}"
+      if [ "$choice" = next ] && [ -f "$data/pick" ]; then
+        choice="$(cat "$data/pick")"
+        rm -f "$data/pick"
+      fi
+
+      case "$choice" in
         next)
           img="''${walls[0]}"
           if [ "''${#walls[@]}" -gt 1 ]; then
@@ -119,10 +174,21 @@ let
           fi
           ;;
         refresh)
-          img="''${current:-''${walls[0]}}"
+          img="$current"
+          [ -f "$img" ] || img="''${walls[0]}"
           ;;
         *)
-          img="$data/wallpapers/$1"
+          # A full path, or a file name (extension optional) from either
+          # set, the current period's first.
+          img="$choice"
+          if [ ! -f "$img" ]; then
+            img=""
+            while IFS= read -r w; do
+              b="$(basename "$w")"
+              if [ "$b" = "$choice" ] || [ "''${b%.*}" = "$choice" ]; then img="$w"; break; fi
+            done < <(printf '%s\n' "''${walls[@]}"; images "$day_sources"; images "$night_sources")
+          fi
+          [ -n "$img" ] || { echo "cutefox: no such wallpaper: $choice" >&2; exit 1; }
           ;;
       esac
       [ -f "$img" ] || { echo "cutefox: no such wallpaper: $img" >&2; exit 1; }
@@ -174,6 +240,56 @@ let
     '';
   };
 
+  # Manual switching. Goes through the systemd service (handing the choice
+  # over in $data/pick) so the timer restarts its 5 minutes from now instead
+  # of rotating away from your pick right after.
+  #   cutefox-wall            next random wallpaper
+  #   cutefox-wall <name>     a specific one (file name, extension optional)
+  #   cutefox-wall refresh    re-apply the current one
+  #   cutefox-wall list       list the day and night sets, * marks the current one
+  #   cutefox-wall current    print the current one
+  wall = pkgs.writeShellApplication {
+    name = "cutefox-wall";
+    runtimeInputs = with pkgs; [
+      coreutils
+      findutils
+      systemd
+    ];
+    text = ''
+      data=${lib.escapeShellArg dataDir}
+      current="$(cat "$data/current" 2>/dev/null || true)"
+      ${wallHelpers}
+
+      case "''${1:-next}" in
+        -h | --help | help)
+          echo "usage: cutefox-wall [next | refresh | list | current | <name>]"
+          ;;
+        list)
+          now="$(period)"
+          for p in day night; do
+            if [ "$p" = day ]; then sources="$day_sources"; else sources="$night_sources"; fi
+            if [ "$p" = "$now" ]; then echo "$p (now):"; else echo "$p:"; fi
+            images "$sources" | while IFS= read -r w; do
+              if [ "$w" = "$current" ]; then echo "* $(basename "$w")"; else echo "  $(basename "$w")"; fi
+            done
+          done
+          ;;
+        current)
+          if [ -n "$current" ]; then basename "$current"; fi
+          ;;
+        *)
+          printf '%s\n' "''${1:-next}" > "$data/pick"
+          if ! systemctl --user start cutefox-rotate.service; then
+            rm -f "$data/pick"
+            echo "cutefox: switch failed, see: journalctl --user -u cutefox-rotate -n 20" >&2
+            exit 1
+          fi
+          echo "cutefox: $(basename "$(cat "$data/current")")"
+          ;;
+      esac
+    '';
+  };
+
   # Pywalfox's native host, registered declaratively instead of via
   # `pywalfox install` (which writes into ~/.mozilla).
   pywalfoxHost = pkgs.runCommand "pywalfox-native-host" { } ''
@@ -198,6 +314,45 @@ let
   '';
 in
 {
+  options.cutefox.wallpapers =
+    let
+      sources =
+        period: hours:
+        lib.mkOption {
+          type = with lib.types; coercedTo path lib.singleton (listOf path);
+          default = ../../../../wallpapers;
+          example = lib.literalExpression ''
+            [
+              ./wallpapers/${period}
+              ./wallpapers/rain-umbrella.jpg
+              "/home/me/Pictures/${period}"
+            ]
+          '';
+          description = ''
+            Wallpapers to rotate through during the ${period} (${hours}).
+            An image, a folder (every image in it and its subfolders), or a
+            list of those. Nix paths are copied into the store; absolute
+            path strings are read at runtime, so they can point outside the
+            repo and pick up new images without a rebuild.
+          '';
+        };
+    in
+    {
+      day = sources "day" "dayStart to nightStart, 7:00 - 21:00 by default";
+      night = sources "night" "nightStart to dayStart, 21:00 - 7:00 by default";
+
+      dayStart = lib.mkOption {
+        type = lib.types.ints.between 0 23;
+        default = 7;
+        description = "Hour the day wallpapers start.";
+      };
+      nightStart = lib.mkOption {
+        type = lib.types.ints.between 0 23;
+        default = 21;
+        description = "Hour the night wallpapers start.";
+      };
+    };
+
   options.cutefox.discord.wallpaperAlign = lib.mkOption {
     type = lib.types.enum (builtins.attrNames wallAligns);
     default = "center";
@@ -211,14 +366,17 @@ in
   config = {
     home.packages = [
       rotate
+      wall
       pkgs.nunito # rounded UI font used by userChrome.css and userContent.css
     ];
     fonts.fontconfig.enable = true;
 
-    xdg.dataFile."cutefox/wallpapers" = {
-      source = ../../../../wallpapers;
-      recursive = true;
-    };
+    assertions = [
+      {
+        assertion = wallCfg.dayStart < wallCfg.nightStart;
+        message = "cutefox.wallpapers.dayStart must be earlier than nightStart.";
+      }
+    ];
 
     # Pywalfox themes Firefox now; drop catppuccin's Firefox Color theme.
     catppuccin.firefox.enable = false;
@@ -429,6 +587,11 @@ in
         # OnActiveSec (not OnStartupSec) so it also fires right after a switch.
         OnActiveSec = "5s";
         OnUnitActiveSec = "5min";
+        # Switch sets right when day or night starts, not up to 5 min later.
+        OnCalendar = map (h: "*-*-* ${lib.fixedWidthNumber 2 h}:00:00") [
+          wallCfg.dayStart
+          wallCfg.nightStart
+        ];
       };
       Install.WantedBy = [ "timers.target" ];
     };

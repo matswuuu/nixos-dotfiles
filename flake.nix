@@ -111,6 +111,7 @@
 
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system: {
         openidea = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/openidea { };
+        clipman-linux = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/clipman-linux { };
       });
     };
 }
