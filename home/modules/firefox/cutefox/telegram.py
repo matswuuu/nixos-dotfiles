@@ -1,4 +1,4 @@
-"""cutefox for Telegram (materialgram): pywal colors + wallpaper -> .tdesktop-theme.
+"""cutefox for Telegram (matswuuugram): pywal colors + wallpaper -> .tdesktop-theme.
 
 Usage: telegram.py <base colors.tdesktop-theme> <pywal colors.json> <wallpaper> <out>
 

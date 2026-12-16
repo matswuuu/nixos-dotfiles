@@ -80,8 +80,7 @@
     catppuccin-kvantum
     catppuccin-kde
 
-    # Social
-    materialgram
+    # Social (Telegram is matswuuugram-desktop, see home/modules/telegram)
 
     # Code stuff
     jetbrains-toolbox

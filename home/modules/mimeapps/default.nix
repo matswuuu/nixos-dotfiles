@@ -9,9 +9,9 @@
 
     defaultApplications = {
       "x-scheme-handler/discord" = "vesktop.desktop";
-      "x-scheme-handler/tg" = "io.github.kukuruzka165.materialgram.desktop";
-      "x-scheme-handler/tonsite" = "io.github.kukuruzka165.materialgram.desktop";
-      "x-scheme-handler/ton" = "io.github.kukuruzka165.materialgram.desktop";
+      "x-scheme-handler/tg" = "org.telegram.desktop.desktop";
+      "x-scheme-handler/tonsite" = "org.telegram.desktop.desktop";
+      "x-scheme-handler/ton" = "org.telegram.desktop.desktop";
       "text/html" = "firefox.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
@@ -24,18 +24,9 @@
     };
 
     associations.added = {
-      "x-scheme-handler/tg" = [
-        "org.telegram.desktop.desktop"
-        "io.github.kukuruzka165.materialgram.desktop"
-      ];
-      "x-scheme-handler/tonsite" = [
-        "org.telegram.desktop.desktop"
-        "io.github.kukuruzka165.materialgram.desktop"
-      ];
-      "x-scheme-handler/ton" = [
-        "org.telegram.desktop.desktop"
-        "io.github.kukuruzka165.materialgram.desktop"
-      ];
+      "x-scheme-handler/tg" = [ "org.telegram.desktop.desktop" ];
+      "x-scheme-handler/tonsite" = [ "org.telegram.desktop.desktop" ];
+      "x-scheme-handler/ton" = [ "org.telegram.desktop.desktop" ];
     };
   };
 }

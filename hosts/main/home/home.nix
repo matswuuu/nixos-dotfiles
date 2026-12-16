@@ -34,7 +34,7 @@
     enable = true;
     duration = 0.5;
     apps = {
-      materialgram = {
+      telegram = {
         r = 138;
         g = 173;
         b = 244;

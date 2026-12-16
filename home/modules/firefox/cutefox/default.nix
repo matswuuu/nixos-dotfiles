@@ -8,8 +8,9 @@
 #     it on every change, so a rotation shows up without a restart.
 #   - telegram.py builds a matching Telegram (materialgram) theme,
 #   - discord.css (on top of midnight) does the same for Discord/Vesktop.
-# Only Firefox, Telegram and Discord follow the wallpaper; the rest of the
-# system stays Catppuccin.
+#   - opencode.py builds a matching OpenCode CLI theme (colors only).
+# Only Firefox, Telegram, Discord and OpenCode follow the wallpaper; the
+# rest of the system stays Catppuccin.
 {
   config,
   lib,
@@ -44,6 +45,12 @@ let
   discordThemeDirs =
     lib.optional nixcord.vesktop.enable "${nixcord.vesktop.configDir}/themes"
     ++ lib.optional nixcord.discord.enable "${nixcord.configDir}/themes";
+
+  # OpenCode too, colors only: opencode.py writes a theme into OpenCode's
+  # global themes folder (the file name is the theme name), and
+  # programs.opencode.cli selects it below. Running TUIs re-read their themes
+  # on SIGUSR2, so cutefox-rotate signals them after every rotation.
+  opencodeTheme = "${config.xdg.configHome}/opencode/themes/cutefox.json";
 
   # discord.css with the configured wallpaper anchor appended (a later
   # body rule, so it wins over the default in the file).
@@ -84,6 +91,8 @@ let
       jq
       coreutils
       findutils
+      gawk
+      procps
       (python3.withPackages (ps: [ ps.pillow ]))
     ];
     text = ''
@@ -132,6 +141,19 @@ let
       python3 -I ${./telegram.py} ${telegramBase} "$cache/wal/colors.json" "$img" \
         ${lib.escapeShellArg telegramTheme} \
         || echo "cutefox: telegram theme failed" >&2
+
+      if python3 -I ${./opencode.py} "$cache/wal/colors.json" ${lib.escapeShellArg opencodeTheme}; then
+        # Only processes that catch SIGUSR2 (bit 12 of SigCgt): the TUIs
+        # do, `opencode serve` doesn't, and an uncaught SIGUSR2 kills it.
+        for pid in $(pgrep -u "$(id -u)" opencode || true); do
+          cgt="$(awk '/^SigCgt:/ { print $2 }' "/proc/$pid/status" 2>/dev/null || true)"
+          if [ -n "$cgt" ] && (( 0x$cgt & 0x800 )); then
+            kill -USR2 "$pid" 2>/dev/null || true
+          fi
+        done
+      else
+        echo "cutefox: opencode theme failed" >&2
+      fi
 
       # Wallpaper first, then the theme pointing at it; ?v= makes Discord
       # fetch the new image instead of its cached copy.
@@ -372,6 +394,13 @@ in
     programs.nixcord.config.enabledThemes = [ "cutefox.css" ];
 
     programs.matswuuugram.settings.nightTheme = telegramTheme;
+
+    # Until the first rotation writes the theme, OpenCode falls back to its
+    # default one. Dark only: the theme has no light palette.
+    programs.opencode.cli.theme = {
+      name = "cutefox";
+      mode = "dark";
+    };
 
     programs.firefox = {
       nativeMessagingHosts = [ pywalfoxHost ];
