@@ -1,12 +1,15 @@
 # cutefox: a cute Firefox built around anime wallpapers that rotate every
-# 30 minutes. The wallpaper sits behind the whole window, the new tab page
+# 5 minutes. The wallpaper sits behind the whole window, the new tab page
 # and Firefox's own pages, and everything is recolored from its palette:
 #   - Pywalfox themes toolbars, fields and popups from pywal's colors,
 #   - theme.css (generated into the profile's chrome/ folder) carries the
 #     --cute-* variables used by userChrome.css and userContent.css.
 #     Both @import it, so it applies at startup; autoconfig also re-registers
 #     it on every change, so a rotation shows up without a restart.
-# Only Firefox follows the wallpaper; the rest of the system stays Catppuccin.
+#   - telegram.py builds a matching Telegram (materialgram) theme,
+#   - discord.css (on top of midnight) does the same for Discord/Vesktop.
+# Only Firefox, Telegram and Discord follow the wallpaper; the rest of the
+# system stays Catppuccin.
 {
   config,
   lib,
@@ -26,6 +29,26 @@ let
   # must match exactly for it to count as an "initial page" (empty URL bar).
   newTabUrl = "file://${./newtab.html}";
 
+  # Telegram (materialgram) follows the wallpaper too: telegram.py turns the
+  # palette and wallpaper into a .tdesktop-theme at this path. Apply it once
+  # (`materialgram ~/.local/share/cutefox/cutefox.tdesktop-theme`, then
+  # "Apply"); Telegram watches the applied file and reloads it on every
+  # rotation.
+  telegramTheme = "${dataDir}/cutefox.tdesktop-theme";
+  # Discord follows it as well: cutefox-rotate writes discord.css plus the
+  # current colors as cutefox.css into each client's Vencord/Equicord themes
+  # folder, next to a copy of the wallpaper (served to Discord as
+  # vencord:///themes/...). Vencord reloads themes when that folder changes.
+  nixcord = config.programs.nixcord;
+  discordThemeDirs =
+    lib.optional nixcord.vesktop.enable "${nixcord.vesktop.configDir}/themes"
+    ++ lib.optional nixcord.discord.enable "${nixcord.configDir}/themes";
+
+  # materialgram's own dark theme, the palette telegram.py recolors.
+  telegramBase = pkgs.runCommand "cutefox-telegram-base" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+    unzip -p ${lib.escapeShellArg "${pkgs.materialgram.unwrapped.src}/Telegram/Resources/Google Dark.tdesktop-theme"} colors.tdesktop-theme > $out
+  '';
+
   # Picks a wallpaper, generates its palette with pywal (colors only: no
   # wallpaper, terminal or tty changes), writes theme.css and tells Pywalfox
   # to re-theme the running browser.
@@ -40,6 +63,7 @@ let
       jq
       coreutils
       findutils
+      (python3.withPackages (ps: [ ps.pillow ]))
     ];
     text = ''
       data=${lib.escapeShellArg dataDir}
@@ -83,6 +107,26 @@ let
       # Fails when Firefox (and so the Pywalfox daemon) isn't running; the
       # extension picks up the colors on its next start anyway.
       pywalfox update >/dev/null 2>&1 || true
+
+      python3 -I ${./telegram.py} ${telegramBase} "$cache/wal/colors.json" "$img" \
+        ${lib.escapeShellArg telegramTheme} \
+        || echo "cutefox: telegram theme failed" >&2
+
+      # Wallpaper first, then the theme pointing at it; ?v= makes Discord
+      # fetch the new image instead of its cached copy.
+      wall="cutefox-wall.''${img##*.}"
+      stamp="$(date +%s)"
+      for themes in ${lib.escapeShellArgs discordThemeDirs}; do
+        mkdir -p "$themes"
+        cp "$img" "$themes/.$wall.tmp"
+        mv "$themes/.$wall.tmp" "$themes/$wall"
+        find "$themes" -maxdepth 1 -name 'cutefox-wall.*' ! -name "$wall" -delete
+        {
+          cat ${./discord.css}
+          jq -r --arg wall "vencord:///themes/$wall?v=$stamp" -f ${./theme.jq} "$cache/wal/colors.json"
+        } > "$themes/.cutefox.css.tmp"
+        mv "$themes/.cutefox.css.tmp" "$themes/cutefox.css"
+      done
       echo "cutefox: $(basename "$img")"
     '';
   };
@@ -293,6 +337,8 @@ in
     }
   '';
 
+  programs.nixcord.config.enabledThemes = [ "cutefox.css" ];
+
   programs.firefox = {
     nativeMessagingHosts = [ pywalfoxHost ];
 
@@ -315,11 +361,11 @@ in
   };
 
   systemd.user.timers.cutefox-rotate = {
-    Unit.Description = "Rotate the Firefox wallpaper every 30 minutes";
+    Unit.Description = "Rotate the Firefox wallpaper every 5 minutes";
     Timer = {
       # OnActiveSec (not OnStartupSec) so it also fires right after a switch.
       OnActiveSec = "5s";
-      OnUnitActiveSec = "30min";
+      OnUnitActiveSec = "5min";
     };
     Install.WantedBy = [ "timers.target" ];
   };

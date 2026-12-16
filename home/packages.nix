@@ -14,6 +14,7 @@
     lm_sensors
     wget
     git
+    gh # GitHub CLI
     sshuttle
     traceroute
     mtr

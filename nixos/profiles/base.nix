@@ -25,6 +25,7 @@
     ../programs/nix-ld.nix
     ../programs/fish/default.nix
     ../programs/matswuuu-vpn.nix
+    ../programs/matswuuugram-desktop.nix
     ../programs/ssh.nix
   ];
 }

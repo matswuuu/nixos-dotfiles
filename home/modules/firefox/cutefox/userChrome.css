@@ -16,6 +16,7 @@
 #sidebar-box,
 menupopup,
 panel,
+tooltip,
 findbar,
 #statuspanel {
   font-family: var(--cute-font) !important;
@@ -237,6 +238,17 @@ findbar,
 #main-window[sidebar-expand-on-hover] #tabbrowser-tabbox[sidebar-launcher-expanded][sidebar-positionend]:not([sidebar-panel-open]) {
   margin-inline-end: var(--sidebar-launcher-collapsed-width) !important;
 }
+/* Page fullscreen (videos and the like): the page fills the whole screen,
+   without the gaps and the rounded card frame. #browser is in the selector
+   so this outweighs every margin rule above. */
+#main-window[inDOMFullscreen] #browser > #tabbrowser-tabbox {
+  margin: 0 !important;
+}
+#main-window[inDOMFullscreen] #tabbrowser-tabpanels .browserContainer > .browserStack {
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
 
 /* ---------- Nav bar ---------- */
 
@@ -351,6 +363,44 @@ menupopup,
 panel {
   --panel-border-radius: 16px !important;
   --panel-border-color: var(--cute-soft) !important;
+}
+/* Context menus and their submenus are floating cards like the top bar and
+   tabs: the darkened wallpaper with the cards' tint on top, a soft outline
+   and a drop shadow. Each menu is its own little window, so the wallpaper
+   can't line up with the window's; it covers the menu instead. Page <select>
+   dropdowns are left alone, they take the page's own colors. The shadow gets
+   more room than Firefox's 4px; the popup's negative margin follows it, so
+   menus don't move. */
+menupopup:not(#ContentSelectDropdown > menupopup) {
+  --panel-box-shadow-margin: 12px !important;
+  --panel-box-shadow: 0 4px 12px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+  --panel-padding: 6px 0 !important;
+}
+menupopup:not(#ContentSelectDropdown > menupopup)::part(content),
+#main-window tooltip {
+  background-color: var(--cute-bg) !important;
+  background-image:
+    linear-gradient(var(--cute-card-bg), var(--cute-card-bg)),
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent)
+    ),
+    var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  outline-offset: -1.5px !important;
+}
+/* Tooltips: same card, smaller. Firefox draws them as native GTK tooltips;
+   that look is dropped so the card can paint. They're cut to their own box,
+   so no outer shadow. */
+#main-window tooltip {
+  appearance: none !important;
+  color: var(--cute-fg, #fafafa) !important;
+  padding: 6px 12px !important;
+  border-radius: 12px !important;
 }
 menupopup > menuitem,
 menupopup > menu {
@@ -471,6 +521,76 @@ findbar .findbar-closebutton {
 
 #sidebar-box, #sidebar {
   border-radius: 16px !important;
+}
+
+/* ---------- Fullscreen / pointer lock warning ---------- */
+
+/* "youtube.com is now full screen" and the pointer lock notice: a floating
+   card like the top bar and tabs. It sits over the page (usually a video), not
+   over the wallpaper, so it paints the window's own wallpaper layers itself,
+   pinned to the window, with the cards' tint on top: it then looks exactly
+   like the top bar did in that spot. */
+#main-window .pointerlockfswarning {
+  font-family: var(--cute-font) !important;
+  font-size: 16px !important;
+  color: var(--cute-fg, #fafafa) !important;
+  padding: 8px 8px 8px 16px !important;
+  border: none !important;
+  border-radius: 16px !important;
+  background-color: var(--cute-bg) !important;
+  background-image:
+    linear-gradient(var(--cute-card-bg), var(--cute-card-bg)),
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg, #1e1e2e) 62%, transparent)
+    ),
+    var(--cute-wall, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  outline: 1.5px solid var(--cute-soft) !important;
+  outline-offset: -1.5px !important;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--cute-bg, #000) 55%, transparent) !important;
+}
+/* Slides in to the usual gap from the window's top edge, where the top bar
+   would be. */
+#main-window .pointerlockfswarning[onscreen] {
+  translate: 0 var(--cute-gap) !important;
+}
+#main-window .pointerlockfswarning::before {
+  width: 18px !important;
+  height: 18px !important;
+  fill: var(--cute-accent) !important;
+}
+#main-window .pointerlockfswarning-domain-text,
+#main-window .pointerlockfswarning-generic-text {
+  margin: 0 12px !important;
+}
+#main-window .pointerlockfswarning-domain {
+  color: var(--cute-accent) !important;
+}
+/* Pill button, matching the URL bar. */
+#main-window #fullscreen-exit-button {
+  font: inherit !important;
+  font-size: 14px !important;
+  color: inherit !important;
+  padding: 6px 14px !important;
+  border: 1px solid var(--cute-soft) !important;
+  border-radius: 999px !important;
+  background-color: color-mix(in srgb, var(--cute-bg, #1e1e2e) 55%, transparent) !important;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+#main-window #fullscreen-exit-button:hover {
+  background-color: var(--cute-soft) !important;
+  border-color: var(--cute-accent) !important;
+  color: var(--cute-accent) !important;
+}
+#main-window #fullscreen-exit-button:hover:active {
+  background-color: var(--cute-glow) !important;
+}
+#main-window #fullscreen-exit-button:focus-visible {
+  outline: 2px solid var(--cute-accent) !important;
+  outline-offset: 2px !important;
 }
 
 /* Chrome scrollbars (menus, sidebar, URL bar results). */

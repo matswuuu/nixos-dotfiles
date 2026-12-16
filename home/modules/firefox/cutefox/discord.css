@@ -1,0 +1,369 @@
+/**
+ * @name cutefox
+ * @description cutefox for Discord: midnight's floating panels, recolored from the current wallpaper.
+ * @author matswuuu
+ */
+
+/* Layout comes from midnight (https://github.com/refact0r/midnight-discord),
+   which keeps up with Discord's ever-changing class names. This file only
+   sets its options and colors, the way cutefox's userChrome.css styles
+   Firefox: the wallpaper behind the whole window under a dark tint, panels
+   as lightly tinted rounded cards with a soft accent outline, Nunito.
+   --cute-* (wallpaper, bg, fg, accent, accent2) are appended below by
+   cutefox-rotate on every rotation; Vencord reloads the theme when its
+   file changes. */
+@import url("https://refact0r.github.io/midnight-discord/build/midnight.css");
+
+body {
+  --font: "Nunito";
+  --code-font: "";
+
+  /* Rounding as cutefox's cards; tighter spacing than Firefox's 15px and a
+     slimmer server list, so a half-width window keeps room for the chat. */
+  --gap: 10px;
+  --custom-guild-list-padding: 8px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --border-thickness: 1.5px;
+  --divider-thickness: 4px;
+
+  --animations: on;
+  --list-item-transition: 0.2s ease;
+  --dms-icon-svg-transition: 0.4s ease;
+  --border-hover-transition: 0.2s ease;
+
+  --top-bar-height: var(--gap);
+  --top-bar-button-position: titlebar;
+  --top-bar-title-position: off;
+  --subtle-top-bar-title: off;
+  /* No window controls at all (the WM handles that); size 0 so midnight
+     doesn't reserve room for them in the top bar. */
+  --custom-window-controls: off;
+  --window-control-size: 0px;
+  --custom-dms-icon: off;
+  --custom-dms-background: off;
+
+  /* The wallpaper behind everything, darkened like Firefox's window. */
+  --background-image: on;
+  --background-image-url:
+    linear-gradient(
+      color-mix(in srgb, var(--cute-bg) 62%, transparent),
+      color-mix(in srgb, var(--cute-bg) 62%, transparent)
+    ),
+    var(--cute-wall);
+  /* Where the wallpaper is anchored when it's cropped to fill the window;
+     set from Nix (cutefox.discord.wallpaperAlign), appended below. */
+  --cute-wall-position: center;
+
+  /* Panels are see-through; menus, popouts and tooltips get a near-solid
+     card with a light blur so they stay readable over the chat. */
+  --transparency-tweaks: on;
+  --remove-bg-layer: off;
+  --panel-blur: on;
+  --blur-amount: 12px;
+  --bg-floating: color-mix(in srgb, var(--cute-bg) 90%, transparent);
+
+  --custom-chatbar: separated;
+  --chatbar-height: 52px;
+  /* Full-width user/voice panel (under the channel list, now that the
+     server list is a bar along the top). */
+  --small-user-panel: off;
+}
+
+:root {
+  --colors: on;
+
+  /* Shared cutefox shades (as in userChrome.css). */
+  --cute-soft: color-mix(in srgb, var(--cute-accent) 28%, transparent);
+  --cute-glow: color-mix(in srgb, var(--cute-accent) 45%, transparent);
+  --cute-card-bg: color-mix(in srgb, var(--cute-bg) 45%, transparent);
+
+  /* Text: the wallpaper's fg pushed toward white for contrast over the
+     see-through panels, brightest for headings; muted levels fade only a
+     little so they stay readable. */
+  --text-0: var(--cute-bg); /* on accent-colored elements */
+  --text-1: color-mix(in srgb, var(--cute-fg) 30%, white);
+  --text-2: color-mix(in srgb, var(--cute-fg) 50%, white);
+  --text-3: color-mix(in srgb, var(--cute-fg) 70%, white);
+  --text-4: color-mix(in srgb, var(--cute-fg) 85%, var(--cute-bg));
+  --text-5: color-mix(in srgb, var(--cute-fg) 68%, var(--cute-bg));
+
+  /* Panels: the cards' light tint over the darkened wallpaper. */
+  --bg-4: var(--cute-card-bg);
+  --bg-3: color-mix(in srgb, var(--cute-bg) 60%, transparent);
+  --bg-2: color-mix(in srgb, var(--cute-fg) 10%, transparent);
+  --bg-1: color-mix(in srgb, var(--cute-fg) 16%, transparent);
+  /* Hover and selection in the accent, like tabs and menu items. */
+  --hover: var(--cute-soft);
+  --active: var(--cute-glow);
+  --active-2: color-mix(in srgb, var(--cute-accent) 55%, transparent);
+  --message-hover: color-mix(in srgb, var(--cute-bg) 30%, transparent);
+
+  /* Links in accent2, everything else in the accent (as on about: pages). */
+  --accent-1: var(--cute-accent2);
+  --accent-2: var(--cute-accent);
+  --accent-3: var(--cute-accent);
+  --accent-4: color-mix(in srgb, var(--cute-accent) 85%, white);
+  --accent-5: color-mix(in srgb, var(--cute-accent) 70%, white);
+  --accent-new: var(--red-2);
+  --mention: linear-gradient(to right, color-mix(in srgb, var(--cute-accent) 18%, transparent) 40%, transparent);
+  --mention-hover: linear-gradient(to right, color-mix(in srgb, var(--cute-accent) 12%, transparent) 40%, transparent);
+  --reply: linear-gradient(to right, color-mix(in srgb, var(--cute-accent2) 14%, transparent) 40%, transparent);
+  --reply-hover: linear-gradient(to right, color-mix(in srgb, var(--cute-accent2) 9%, transparent) 40%, transparent);
+
+  --online: var(--green-2);
+  --dnd: var(--red-2);
+  --idle: var(--yellow-2);
+  --streaming: var(--purple-2);
+  --offline: var(--text-4);
+
+  /* The cards' soft accent outline, full accent on hover (like focus). */
+  --border-light: var(--cute-soft);
+  --border: var(--cute-soft);
+  --border-hover: var(--cute-accent);
+  --button-border: color-mix(in srgb, var(--cute-fg) 10%, transparent);
+
+  /* Status colors (midnight's defaults). */
+  --red-1: oklch(75% 0.12 0);
+  --red-2: oklch(70% 0.12 0);
+  --red-3: oklch(65% 0.12 0);
+  --red-4: oklch(60% 0.12 0);
+  --red-5: oklch(55% 0.12 0);
+  --green-1: oklch(75% 0.11 170);
+  --green-2: oklch(70% 0.11 170);
+  --green-3: oklch(65% 0.11 170);
+  --green-4: oklch(60% 0.11 170);
+  --green-5: oklch(55% 0.11 160);
+  --blue-1: oklch(75% 0.1 215);
+  --blue-2: oklch(70% 0.1 215);
+  --blue-3: oklch(65% 0.1 215);
+  --blue-4: oklch(60% 0.1 215);
+  --blue-5: oklch(55% 0.1 215);
+  --yellow-1: oklch(80% 0.11 90);
+  --yellow-2: oklch(75% 0.11 90);
+  --yellow-3: oklch(70% 0.11 90);
+  --yellow-4: oklch(65% 0.11 90);
+  --yellow-5: oklch(60% 0.11 90);
+  --purple-1: oklch(75% 0.11 310);
+  --purple-2: oklch(70% 0.11 310);
+  --purple-3: oklch(65% 0.11 310);
+  --purple-4: oklch(60% 0.11 310);
+  --purple-5: oklch(55% 0.11 310);
+}
+
+/* Hide the titlebar's minimize/maximize/close buttons. */
+[class*="winButtons_"] {
+  display: none !important;
+}
+
+/* Server list as a horizontal bar across the top of the window, without
+   the Discord (home) button. Discord lays the window out as a grid on
+   .base_ (sidebar and content are subgrids of it), so the guild list gets
+   its own row and the channel list + chat share the row below. The
+   sidebar keeps its real width (Discord measures it when resizing); the
+   guild list just overflows it to the window's right edge, with a matching
+   negative margin so it doesn't widen the channel column. The user panel
+   and resize handle are pinned to the channel list's area, below the bar. */
+#app-mount .base_pog62O {
+  grid-template-areas:
+    "titleBar titleBar"
+    "guildsList guildsList"
+    "notice notice"
+    "channelsList page";
+  grid-template-columns: [start guildsEnd] min-content [channelsEnd] 1fr [end];
+  grid-template-rows: [top] var(--custom-app-top-bar-height) [titleBarEnd] min-content [guildsRowEnd] min-content [noticeEnd] 1fr [end];
+}
+#app-mount .base_pog62O[data-fullscreen="true"] {
+  grid-template-rows: [top] min-content [titleBarEnd] min-content [guildsRowEnd] min-content [noticeEnd] 1fr [end];
+}
+#app-mount .sidebar_pog62O {
+  overflow: visible;
+}
+.panels_pog62O,
+.sidebarResizeHandle_pog62O {
+  grid-area: channelsList;
+}
+/* The channel list takes over the old server column's width, so the user
+   panel under it keeps room for the name and buttons. */
+#app-mount .sidebarList_pog62O {
+  width: var(--custom-guild-sidebar-width);
+}
+/* Collapsed channel list: Discord's own collapse is switched off in its
+   code, so the CollapseChannelList plugin (../../nixcord) toggles this
+   body class when the resize handle is clicked. A 4px strip stays for the
+   handle, to click it back open. */
+body.vc-channels-collapsed #app-mount .sidebar_pog62O {
+  width: 4px !important;
+}
+body.vc-channels-collapsed #app-mount .sidebarList_pog62O {
+  width: 4px;
+  visibility: hidden;
+}
+body.vc-channels-collapsed #app-mount .panels_pog62O {
+  display: none;
+}
+
+#app-mount .guilds_pog62O {
+  --cute-guilds-width: calc(100vw - var(--gap) * 2);
+  grid-area: guildsList;
+  width: var(--cute-guilds-width);
+  height: auto;
+  margin: 0 calc(var(--cute-guilds-width) * -1) var(--gap) 0;
+  padding: calc(var(--custom-guild-list-padding) * 0.9);
+  box-sizing: border-box;
+}
+/* Icons at 90% (zoom keeps clicks and hover in sync, unlike transform). */
+#app-mount .guilds_pog62O [class*="tree_"] {
+  flex-direction: row;
+  height: auto;
+  zoom: 0.9;
+}
+#app-mount .guilds_pog62O .scroller_5dqHTG {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 6px 0 !important;
+  margin-bottom: -6px; /* room for the selection pill under the icons */
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+}
+/* Every level holding server icons (the servers group and the like) lines
+   them up in a row too. Folders have their own rules below. */
+#app-mount .guilds_pog62O .scroller_5dqHTG :is(div, ul):not(.folderGroup_RTMSuZ, .folderGuildsList_RTMSuZ):has(> [class*="listItem_"], > .folderGroup_RTMSuZ) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: auto !important;
+  width: auto !important;
+  margin: 0;
+}
+/* midnight pins the wallpaper to the center; anchor it where configured. */
+#app-mount .bg_Fd0FEH {
+  background-position: var(--cute-wall-position, center) !important;
+}
+
+#app-mount .guilds_pog62O [class*="listItem_"] {
+  width: var(--guildbar-avatar-size);
+  margin: 0 !important;
+}
+
+/* Folders: [folder button][its servers], on one row.
+   The folder button is normally --guildbar-folder-size, a bit bigger than
+   a server icon, which made it spill into the next icon here; in the bar
+   it's exactly icon-sized (that also zeroes Discord's folder padding).
+   The folder is its own stacking context, so its tinted background (which
+   Discord draws as a vertical strip) can span the whole row behind the
+   icons. */
+#app-mount .guilds_pog62O {
+  --guildbar-folder-size: var(--guildbar-avatar-size);
+  interpolate-size: allow-keywords; /* lets the open/close animation reach width: auto */
+}
+#app-mount .guilds_pog62O .folderGroup_RTMSuZ {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  z-index: 0;
+  width: auto;
+}
+#app-mount .guilds_pog62O .folderGroupBackground_RTMSuZ {
+  inset: -3px;
+  width: auto;
+  z-index: -1;
+  border-radius: var(--radius-md);
+}
+/* The expanded server list: Discord animates its height (inline style),
+   which means nothing sideways, so it's pinned to auto and the list grows
+   and shrinks in width instead. Opening runs as it mounts; on closing,
+   Discord drops .isExpanded_ but keeps the list mounted for the same
+   duration while it animates out. The spacing after the folder button is
+   padding, so it collapses along with the list, and the list only clips
+   its icons (pill, voice badge) while animating. */
+#app-mount .guilds_pog62O .folderGuildsList_RTMSuZ {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: auto !important;
+  padding-inline-start: 6px;
+  margin: 0;
+  overflow: visible;
+  animation: cute-folder-open var(--custom-folder-item-animation-duration, 0.2s) ease-out;
+}
+#app-mount .guilds_pog62O .folderGuildsList_RTMSuZ > * {
+  margin: 0 !important;
+}
+#app-mount .guilds_pog62O .folderGroup_RTMSuZ:not(.isExpanded_RTMSuZ) .folderGuildsList_RTMSuZ {
+  animation: cute-folder-close var(--custom-folder-item-animation-duration, 0.2s) ease-in forwards;
+}
+@keyframes cute-folder-open {
+  from {
+    width: 0;
+    padding-inline-start: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+  to {
+    overflow: hidden;
+  }
+}
+@keyframes cute-folder-close {
+  from {
+    overflow: hidden;
+  }
+  to {
+    width: 0;
+    padding-inline-start: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+}
+
+/* The home (Discord) button and the separator under it. */
+#app-mount .guilds_pog62O :is([class*="tutorialContainer_"], [class*="listItem_"]):has([data-list-item-id="guildsnav___home"]),
+#app-mount .guilds_pog62O [class*="listItem_"]:has(> [class*="guildSeparator_"]),
+#app-mount .guilds_pog62O .scroller_5dqHTG > [hidden],
+.unreadMentionsIndicatorTop_5dqHTG,
+.unreadMentionsIndicatorBottom_5dqHTG {
+  display: none !important;
+}
+
+/* Selection pill under the icon instead of beside it. */
+#app-mount .guilds_pog62O .wrapper__o8_Xq {
+  inset: auto 0 -6px 0;
+  width: 100%;
+  height: 4px;
+  justify-content: center;
+  align-items: center;
+}
+#app-mount .guilds_pog62O .item__o8_Xq {
+  height: 4px !important;
+  width: 8px;
+  margin: 0;
+  border-radius: 4px;
+  transform: translateY(4px);
+  transition: width 0.2s ease-out, opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+#app-mount .guilds_pog62O .item__o8_Xq.visible__o8_Xq {
+  transform: none;
+}
+#app-mount .guilds_pog62O .item__o8_Xq.hovered__o8_Xq {
+  width: 20px;
+}
+#app-mount .guilds_pog62O .item__o8_Xq.selected__o8_Xq {
+  width: calc(var(--guildbar-avatar-size) - 8px);
+}
+
+/* Accent selection and caret, as on web pages in Firefox. */
+::selection {
+  background-color: color-mix(in srgb, var(--cute-accent) 50%, transparent);
+}
+[contenteditable],
+input,
+textarea {
+  caret-color: var(--cute-accent);
+}

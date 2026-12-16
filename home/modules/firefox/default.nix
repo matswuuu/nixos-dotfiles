@@ -23,7 +23,10 @@ let
   };
 in
 {
-  imports = [ ./cutefox ];
+  imports = [
+    ./cutefox
+    ./lens.nix
+  ];
 
   # Autoconfig JS appended to mozilla.cfg; any module can contribute.
   options.firefox.extraPrefs = lib.mkOption {

@@ -6,9 +6,6 @@
 
     config = {
       frameless = true;
-      themeLinks = [
-        "https://capnkitten.github.io/Material-Discord/Material-Discord.theme.css"
-      ];
 
       plugins = {
         betterGifAltText.enable = true;
@@ -74,12 +71,17 @@
     userPlugins = {
       removeChildishChannelNames = "github:matswuuu/vc-removeChildishChannelNames/d2c609ed22a78a9df37425c620158947e4fe5497";
       linuxScratch = ./linuxScratch;
+      collapseChannelList = ./collapseChannelList;
+      noDisplayNameStyles = ./noDisplayNameStyles;
     };
     extraConfig = {
       plugins = {
         removeChildishChannelNames.enable = true;
         linuxScratch.enable = true;
+        collapseChannelList.enable = true;
+        noDisplayNameStyles.enable = true;
       };
     };
   };
+  cutefox.discord.wallpaperAlign = "left";
 }

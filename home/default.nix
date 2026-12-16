@@ -39,6 +39,7 @@
     ./modules/mimeapps/default.nix
     ./modules/vaultwarden-backup/default.nix
     ./modules/firefox/default.nix
+    ./modules/telegram/default.nix
   ];
 
   home = {
