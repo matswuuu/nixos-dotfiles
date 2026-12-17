@@ -7,7 +7,7 @@
 # `keepDays`.
 #
 # Connection details all come from sops (secrets.yaml):
-#   vaultwarden-backup/host      e.g. ru-1.matswuuu.dev
+#   vaultwarden-backup/host      e.g. vds.example.com
 #   vaultwarden-backup/port      e.g. 22
 #   vaultwarden-backup/user      e.g. root
 #   vaultwarden-backup/ssh_key   private key (OpenSSH format, trailing newline)

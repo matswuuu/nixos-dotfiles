@@ -34,9 +34,25 @@ in
     default = "";
   };
 
-  # On Linux, Firefox binds tab selection to Alt+1..9; remap it to
-  # Ctrl+1..9 like on Windows/macOS. Also remaps the private window shortcut.
   config.firefox.extraPrefs = ''
+    // Self-hosted Sync server; its domain is read from sops at startup so it
+    // never lands in the repo or the Nix store.
+    try {
+      const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+      f.initWithPath("${config.sops.secrets."firefox/sync_domain".path}");
+      const fis = Cc["@mozilla.org/network/file-input-stream;1"].createInstance(Ci.nsIFileInputStream);
+      fis.init(f, -1, 0, 0);
+      const sis = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(Ci.nsIScriptableInputStream);
+      sis.init(fis);
+      const domain = sis.read(sis.available()).trim();
+      sis.close();
+      if (domain) pref("identity.sync.tokenserver.uri", "https://" + domain + "/1.0/sync/1.5");
+    } catch (e) {
+      Services.console.logStringMessage("sync tokenserver pref failed: " + e);
+    }
+
+    // On Linux, Firefox binds tab selection to Alt+1..9; remap it to
+    // Ctrl+1..9 like on Windows/macOS. Also remaps the private window shortcut.
     try {
       Services.obs.addObserver((win) => {
         const doc = win.document;
@@ -282,7 +298,6 @@ in
         # Ctrl+Tab cycles tabs in most-recently-used order.
         "browser.ctrlTab.sortByRecentlyUsed" = true;
 
-        "identity.sync.tokenserver.uri" = "https://firefox.matswuuu.dev/1.0/sync/1.5";
         "services.sync.engine.history" = true;
         "services.sync.engine.bookmarks" = false;
         "services.sync.engine.tabs" = false;

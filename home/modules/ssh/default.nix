@@ -8,6 +8,8 @@
     enable = true;
     enableDefaultConfig = false;
 
+    includes = [ config.sops.templates."ssh-hosts".path ];
+
     settings = {
       "github.com" = {
         hostname = "github.com";
@@ -24,7 +26,6 @@
       };
 
       "ru-1" = {
-        hostname = "ru-1.matswuuu.dev";
         user = "root";
         port = 22;
         identityFile = "~/.ssh/yoru/ru-1.pub";
@@ -32,6 +33,11 @@
       };
     };
   };
+
+  sops.templates."ssh-hosts".content = ''
+    Host ru-1
+      HostName ${config.sops.placeholder."vds/host"}
+  '';
 
   home.file.".ssh/config".enable = false;
 

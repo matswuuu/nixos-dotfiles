@@ -7,7 +7,7 @@
 # Remote access to OpenCode from behind CGNAT, via the generic reverse
 # tunnel (home/modules/reverse-tunnel):
 #
-#   browser ──HTTPS──▶ VDS (Caddy, <domain>) ══ reverse-tunnel ══▶ 127.0.0.1:<port>
+#   browser ──HTTPS──▶ VDS (Caddy, <domain from domainFile>) ══ reverse-tunnel ══▶ 127.0.0.1:<port>
 #
 # The TUI starts its own server on a random port, so a separate
 # `opencode serve` on a fixed port is run as a user service. It is protected
@@ -38,10 +38,11 @@ in
       description = "Working directory of the server (default project root).";
     };
 
-    domain = lib.mkOption {
+    domainFile = lib.mkOption {
       type = lib.types.str;
-      example = "oc.example.com";
-      description = "Public domain Caddy serves OpenCode on (also the allowed CORS origin).";
+      default = config.sops.secrets."opencode/domain".path;
+      defaultText = lib.literalExpression ''config.sops.secrets."opencode/domain".path'';
+      description = "File holding the public domain Caddy serves OpenCode on (also the allowed CORS origin); read at runtime.";
     };
   };
 
@@ -57,7 +58,7 @@ in
 
     services.reverse-tunnel.forwards.opencode = {
       localPort = cfg.port;
-      inherit (cfg) remotePort domain;
+      inherit (cfg) remotePort domainFile;
     };
 
     systemd.user.services.opencode-server = {
@@ -70,7 +71,7 @@ in
             export OPENCODE_SERVER_PASSWORD
             exec ${lib.getExe config.programs.opencode.package} serve \
               --hostname 127.0.0.1 --port ${toString cfg.port} \
-              --cors https://${cfg.domain}
+              --cors "https://$(< ${lib.escapeShellArg cfg.domainFile})"
           ''
         );
         Restart = "on-failure";

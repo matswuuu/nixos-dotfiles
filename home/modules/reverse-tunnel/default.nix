@@ -18,12 +18,13 @@
 #   services.reverse-tunnel.forwards.grafana = {
 #     localPort = 3000;
 #     remotePort = 3000;
-#     domain = "grafana.example.com";   # omit to keep it VDS-loopback only
+#     domainFile = config.sops.secrets."grafana/domain".path;  # omit to keep it VDS-loopback only
 #   };
 #
 # then rebuild and run `reverse-tunnel-setup` once to re-provision the VDS
-# (tunnel user's allowed listeners, sshd drop-in, Caddy sites). Forwards
-# without a domain are only reachable on the VDS loopback, e.g. via
+# (tunnel user's allowed listeners, sshd drop-in, Caddy sites). Host and
+# domains are given as files (e.g. sops secrets) and only read at runtime, so
+# they stay out of the repo and the Nix store. Forwards without a domain are only reachable on the VDS loopback, e.g. via
 #   ssh -J root@vds -p <remotePort> user@127.0.0.1
 let
   cfg = config.services.reverse-tunnel;
@@ -51,11 +52,11 @@ let
           type = lib.types.port;
           description = "Port bound on the VDS loopback.";
         };
-        domain = lib.mkOption {
+        domainFile = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          example = "app.example.com";
-          description = "Public domain Caddy serves this forward on; null keeps it loopback-only.";
+          example = lib.literalExpression ''config.sops.secrets."app/domain".path'';
+          description = "File holding the public domain Caddy serves this forward on; null keeps it loopback-only.";
         };
       };
     };
@@ -64,11 +65,17 @@ let
     name = "reverse-tunnel-setup";
     runtimeInputs = [ pkgs.openssh ];
     text = ''
+      admin="${
+        if cfg.adminSshFile != null then
+          "$(< ${lib.escapeShellArg cfg.adminSshFile})"
+        else
+          "root@$(< ${lib.escapeShellArg cfg.hostFile})"
+      }"
       if [[ ! -f ${cfg.keyFile} ]]; then
         echo "==> Generating ${cfg.keyFile}"
         ssh-keygen -q -t ed25519 -N "" -C "reverse-tunnel@$(hostname)" -f ${cfg.keyFile}
       fi
-      echo "==> Provisioning ${cfg.adminSsh}"
+      echo "==> Provisioning $admin"
       # ssh joins its args into one string for the remote shell, so
       # quote every argument for it explicitly.
       args=(
@@ -77,9 +84,8 @@ let
         ${lib.concatMapStringsSep " " (
           f:
           "--forward "
-          + lib.escapeShellArg (
-            "${f.name}:${toString f.remotePort}" + lib.optionalString (f.domain != null) ":${f.domain}"
-          )
+          + lib.escapeShellArg "${f.name}:${toString f.remotePort}"
+          + lib.optionalString (f.domainFile != null) '':"$(< ${lib.escapeShellArg f.domainFile})"''
         ) forwards}
         "$@"
       )
@@ -87,7 +93,7 @@ let
       # read stdin and would swallow the rest of a piped script.
       # shellcheck disable=SC2016
       inner='f=$(mktemp) && cat >"$f" && bash "$f" "$@" </dev/null; rc=$?; rm -f "$f"; exit $rc'
-      ssh -p ${toString cfg.sshPort} ${lib.escapeShellArg cfg.adminSsh} \
+      ssh -p ${toString cfg.sshPort} "$admin" \
         "sh -c $(printf '%q' "$inner") sh $(printf '%q ' "''${args[@]}")" < ${./vds-setup.sh}
       echo "==> Restarting reverse-tunnel"
       systemctl --user restart reverse-tunnel.service || true
@@ -98,10 +104,10 @@ in
   options.services.reverse-tunnel = {
     enable = lib.mkEnableOption "reverse SSH tunnel to a VDS carrying `forwards`";
 
-    host = lib.mkOption {
+    hostFile = lib.mkOption {
       type = lib.types.str;
-      example = "vds.example.com";
-      description = "VDS hostname or IP.";
+      example = lib.literalExpression ''config.sops.secrets."vds/host".path'';
+      description = "File holding the VDS hostname or IP (read at runtime).";
     };
     user = lib.mkOption {
       type = lib.types.str;
@@ -112,11 +118,11 @@ in
       type = lib.types.port;
       default = 22;
     };
-    adminSsh = lib.mkOption {
-      type = lib.types.str;
-      default = "root@${cfg.host}";
-      defaultText = lib.literalExpression ''"root@''${host}"'';
-      description = "SSH destination with root access, used only by `reverse-tunnel-setup`.";
+    adminSshFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = lib.literalExpression ''config.sops.secrets."vds/admin_ssh".path'';
+      description = "File holding the SSH destination with root access, used only by `reverse-tunnel-setup`; null means root@<host from hostFile>.";
     };
     keyFile = lib.mkOption {
       type = lib.types.str;
@@ -142,8 +148,8 @@ in
         message = "services.reverse-tunnel.forwards: remotePort values must be unique.";
       }
       {
-        assertion = lib.allUnique (lib.filter (d: d != null) (map (f: f.domain) forwards));
-        message = "services.reverse-tunnel.forwards: domain values must be unique.";
+        assertion = lib.allUnique (lib.filter (d: d != null) (map (f: f.domainFile) forwards));
+        message = "services.reverse-tunnel.forwards: domainFile values must be unique.";
       }
     ];
 
@@ -157,22 +163,34 @@ in
     # ~/.ssh/config to stay independent of interactive settings.
     systemd.user.services.reverse-tunnel = {
       Unit = {
-        Description = "Reverse SSH tunnel to ${cfg.host} (${lib.concatMapStringsSep ", " (f: f.name) forwards})";
-        After = [ "network-online.target" ];
+        Description = "Reverse SSH tunnel to the VDS (${lib.concatMapStringsSep ", " (f: f.name) forwards})";
+        After = [
+          "network-online.target"
+          "sops-nix.service"
+        ];
       };
       Service = {
-        ExecStart = lib.concatStringsSep " " (
-          [
-            "${lib.getExe pkgs.openssh}"
+        # Wrapped in a script so the host is read from hostFile at start.
+        ExecStart = toString (
+          pkgs.writeShellScript "reverse-tunnel" (
+            "exec "
+            + lib.concatStringsSep " " (
+              [
+                "${lib.getExe pkgs.openssh}"
             "-N -T -F /dev/null"
-            "-i ${cfg.keyFile} -o IdentitiesOnly=yes -o IdentityAgent=none"
-            "-o UserKnownHostsFile=${cfg.keyFile}_known_hosts -o StrictHostKeyChecking=accept-new"
-            "-o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
-          ]
-          ++ map (
-            f: "-R 127.0.0.1:${toString f.remotePort}:${f.localHost}:${toString f.localPort}"
-          ) forwards
-          ++ [ "-p ${toString cfg.sshPort} ${cfg.user}@${cfg.host}" ]
+                "-i ${cfg.keyFile} -o IdentitiesOnly=yes -o IdentityAgent=none"
+                "-o UserKnownHostsFile=${cfg.keyFile}_known_hosts -o StrictHostKeyChecking=accept-new"
+                "-o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
+              ]
+              ++ map (
+                f: "-R 127.0.0.1:${toString f.remotePort}:${f.localHost}:${toString f.localPort}"
+              ) forwards
+              ++ [
+                "-p ${toString cfg.sshPort}"
+                "${lib.escapeShellArg cfg.user}@\"$(< ${lib.escapeShellArg cfg.hostFile})\""
+              ]
+            )
+          )
         );
         Restart = "always";
         RestartSec = 10;

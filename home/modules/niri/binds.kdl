@@ -26,7 +26,7 @@ binds {
     Ctrl+Print { spawn "mtsw-shot" "screen" "-c"; }
     Alt+Print { spawn "mtsw-shot" "window" "-c"; }
 
-    // Clipboard history (Clipman, synced via clipboard.matswuuu.dev)
+    // Clipboard history (Clipman, synced via the self-hosted server)
     Mod+V { spawn "clipman-cli" "pick"; }
 
     // Quickshell

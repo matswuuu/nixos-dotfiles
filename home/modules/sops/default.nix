@@ -7,6 +7,11 @@
       "bar/tapo/ip" = { };
       "bar/tapo/email" = { };
       "bar/tapo/password" = { };
+      "vds/host" = { };
+      "vds/admin_ssh" = { };
+      "opencode/domain" = { };
+      "firefox/sync_domain" = { };
+      "clipman/domain" = { };
     };
   };
 }
