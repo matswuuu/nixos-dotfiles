@@ -10,9 +10,6 @@ let
   };
 in
 {
-  home.file = {
-    ".config/mtsw-bar/network_latency.sh".source = ./network_latency.sh;
-  };
   programs.mtsw-bar = {
     enable = true;
     inherit settings;

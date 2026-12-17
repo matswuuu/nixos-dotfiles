@@ -33,7 +33,6 @@ in
     };
     skills = ./skills;
     commands = ./commands;
-    # The CLI theme follows the cutefox wallpaper (../../firefox/cutefox).
   };
 
   # opencode.json references {file:./prompts/*.md} relative to
