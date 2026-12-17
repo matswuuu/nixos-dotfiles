@@ -43,7 +43,7 @@ def parse(value):
     value = value.lstrip("#")
     rgb = tuple(int(value[i : i + 2], 16) for i in (0, 2, 4))
     alpha = int(value[6:8], 16) if len(value) == 8 else None
-    return rgb, alpha
+    return rgb, alpha 
 
 
 def fmt(rgb, alpha=None):

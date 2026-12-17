@@ -267,10 +267,12 @@ in
         "intl.regional_prefs.use_os_locales" = false;
         "privacy.spoof_english" = 2;
 
-        # Built-in (local) translation: always translate Chinese to English.
+        # Built-in (local) translation: always translate Chinese to English,
+        # never offer it for Russian, Japanese, Korean.
         "browser.translations.enable" = true;
         "browser.translations.automaticallyPopup" = true;
         "browser.translations.alwaysTranslateLanguages" = "zh,zh-Hans,zh-Hant";
+        "browser.translations.neverTranslateLanguages" = "ru,ja,ko";
         "browser.translations.mostRecentTargetLanguages" = "en";
 
         # Native "Search Image with Google Lens" on image right-click

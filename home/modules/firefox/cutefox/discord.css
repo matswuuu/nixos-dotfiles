@@ -157,8 +157,8 @@ body {
   display: none !important;
 }
 
-/* Server list as a horizontal bar across the top of the window, without
-   the Discord (home) button. Discord lays the window out as a grid on
+/* Server list as a horizontal bar across the top of the window, led by
+   the Discord (home) button for DMs. Discord lays the window out as a grid on
    .base_ (sidebar and content are subgrids of it), so the guild list gets
    its own row and the channel list + chat share the row below. The
    sidebar keeps its real width (Discord measures it when resizing); the
@@ -323,8 +323,8 @@ body.vc-channels-collapsed #app-mount .panels_pog62O {
   }
 }
 
-/* The home (Discord) button and the separator under it. */
-#app-mount .guilds_pog62O :is([class*="tutorialContainer_"], [class*="listItem_"]):has([data-list-item-id="guildsnav___home"]),
+/* The separator after the home (Discord) button: a horizontal line meant
+   for the vertical list; the row's gap already sets the home button apart. */
 #app-mount .guilds_pog62O [class*="listItem_"]:has(> [class*="guildSeparator_"]),
 #app-mount .guilds_pog62O .scroller_5dqHTG > [hidden],
 .unreadMentionsIndicatorTop_5dqHTG,
