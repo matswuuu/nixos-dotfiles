@@ -2,20 +2,32 @@
 """Headless helper for Clipman Server history, driving clipman-gui-backend.
 
   clipman-cli pick    show history in wofi, copy the chosen entry
-  clipman-cli store   read stdin (from `wl-paste --watch`) and add it to history
+  clipman-cli store   run from `wl-paste --watch`: add the current clipboard
+                      (text, or a PNG/JPEG image) to history
   clipman-cli list    print history as JSON
 
 Requires a profile created once in the Clipman GUI with
 "Remember on this device" ticked, so no password prompt is needed.
 """
 
+import base64
+import binascii
 import json
 import os
+import re
 import subprocess
 import sys
 
 BACKEND = os.environ.get("CLIPMAN_GUI_BACKEND", "clipman-gui-backend")
 MAX_STORE_BYTES = 1024 * 1024
+# Same limits/format as the Clipman GUI: the backend's prepare_image shrinks
+# the image and wraps it in an <img data-clipman-image> rich-text entry.
+IMAGE_MIME_TYPES = ("image/png", "image/jpeg")
+MAX_IMAGE_INPUT_BYTES = 16 * 1024 * 1024
+CLIPMAN_IMAGE = re.compile(
+    r'^<img data-clipman-image="1" data-clipman-filename="[^"<>]*" alt="[^"<>]*" '
+    r'src="data:(image/(?:jpeg|png));base64,([A-Za-z0-9+/]*={0,2})">$'
+)
 
 
 class BackendError(Exception):
@@ -80,8 +92,25 @@ def history(backend):
     return pinned + normal
 
 
+def entry_image(entry):
+    """Return (mime, bytes) if the entry is a Clipman image, else None."""
+    rich = entry.get("rich_text")
+    if not isinstance(rich, dict):
+        return None
+    match = CLIPMAN_IMAGE.fullmatch(str(rich.get("html_fragment") or ""))
+    if not match:
+        return None
+    try:
+        data = base64.b64decode(match.group(2), validate=True)
+    except (binascii.Error, ValueError):
+        return None
+    return (match.group(1), data) if data else None
+
+
 def label(entry, limit=200):
     text = " ".join(str(entry.get("text", "")).split())
+    if entry_image(entry):
+        text = "🖼 " + text
     name = str(entry.get("name", "")).strip()
     if name:
         text = f"{name}: {text}"
@@ -114,17 +143,67 @@ def cmd_pick(backend):
         entry = entries[int(chosen.split("\t", 1)[0])]
     except (ValueError, IndexError):
         return 1
-    text = entry.get("text", "")
-    if entry.get("is_template"):
-        text = backend.call("resolve_template", {"id": entry["id"]}).get("text", text)
-    subprocess.run(["wl-copy", "--", text], check=True)
+    image = entry_image(entry)
+    if image:
+        mime, data = image
+        subprocess.run(["wl-copy", "--type", mime], input=data, check=True)
+    else:
+        text = entry.get("text", "")
+        if entry.get("is_template"):
+            text = backend.call("resolve_template", {"id": entry["id"]}).get("text", text)
+        subprocess.run(["wl-copy", "--", text], check=True)
     backend.call("touch", {"id": entry["id"]})
     return 0
 
 
+def clipboard_types():
+    result = subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True, check=False)
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def read_clipboard(mime, limit):
+    """Read the clipboard as `mime`; None if empty or larger than `limit`."""
+    proc = subprocess.Popen(["wl-paste", "--no-newline", "--type", mime], stdout=subprocess.PIPE)
+    data = proc.stdout.read(limit + 1)
+    proc.stdout.close()
+    proc.wait()
+    return data if data and len(data) <= limit else None
+
+
+def store_choice():
+    """Decide what the current clipboard holds: ("text", None), ("image", mime) or None."""
+    types = clipboard_types()
+    # Anything offering plain text (incl. office apps that also offer a
+    # rendered bitmap) is stored as text; image-only selections as images.
+    if any(t == "text/plain" or t.startswith("text/plain;") or t in ("UTF8_STRING", "STRING", "TEXT") for t in types):
+        return ("text", None)
+    image_mime = next((m for m in IMAGE_MIME_TYPES if m in types), None)
+    return ("image", image_mime) if image_mime else None
+
+
+def store_image(backend, mime):
+    data = read_clipboard(mime, MAX_IMAGE_INPUT_BYTES)
+    if not data:
+        return 0
+    filename = "Clipboard image.png" if mime == "image/png" else "Clipboard image.jpg"
+    prepared = backend.call("prepare_image", {
+        "mime": mime, "filename": filename, "data_base64": base64.b64encode(data).decode("ascii"),
+    })
+    backend.call("put", {
+        "text": prepared.get("text", ""), "group": "", "duplicate": "move",
+        "rich_text": prepared.get("rich_text"),
+    })
+    return 0
+
+
 def cmd_store(backend):
-    data = sys.stdin.buffer.read(MAX_STORE_BYTES + 1)
-    if not data or len(data) > MAX_STORE_BYTES:
+    choice = store_choice()
+    if not choice:
+        return 0
+    if choice[0] == "image":
+        return store_image(backend, choice[1])
+    data = read_clipboard("text/plain;charset=utf-8", MAX_STORE_BYTES) or read_clipboard("text", MAX_STORE_BYTES)
+    if not data:
         return 0
     try:
         text = data.decode("utf-8")
@@ -149,8 +228,16 @@ def main():
         return 2
     # wl-paste --watch exports CLIPBOARD_STATE; skip secrets marked sensitive
     # (e.g. KeePassXC / Bitwarden set x-kde-passwordManagerHint).
-    if sys.argv[1] == "store" and os.environ.get("CLIPBOARD_STATE") == "sensitive":
-        return 0
+    if sys.argv[1] == "store":
+        # The watcher pipes the selection in some type; we re-read it with
+        # an explicit type, so just drain stdin to keep wl-paste happy.
+        try:
+            while sys.stdin.buffer.read(1024 * 1024):
+                pass
+        except OSError:
+            pass
+        if os.environ.get("CLIPBOARD_STATE") in ("sensitive", "nil", "clear"):
+            return 0
     try:
         backend = Backend()
     except (BackendError, OSError) as error:
