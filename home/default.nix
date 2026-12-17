@@ -29,13 +29,13 @@
     ./modules/theme/catppuccin.nix
     ./modules/sops/default.nix
     ./modules/android/default.nix
-    ./modules/notification-light/default.nix
     ./modules/obsidian/default.nix
     ./modules/ai/opencode/default.nix
     ./modules/nixcord/default.nix
     ./modules/openidea/default.nix
     ./modules/mimeapps/default.nix
     ./modules/vaultwarden-backup/default.nix
+    ./modules/reverse-tunnel/default.nix
     ./modules/firefox/default.nix
     ./modules/telegram/default.nix
   ];

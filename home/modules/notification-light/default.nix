@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkOption types;
+  inherit (lib) mkOption types;
   cfg = config.services.notification-light;
   secret = name: config.sops.secrets.${name}.path;
 
@@ -56,13 +56,8 @@ let
   '';
 in
 {
+  # Active whenever imported; import it only on hosts next to the light strip.
   options.services.notification-light = {
-    enable = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Enable notification lightstrip";
-    };
-
     apps = mkOption {
       type = types.attrsOf (
         types.submodule {
@@ -82,14 +77,18 @@ in
           };
         }
       );
-      default = { };
-      example = {
+      default = {
         telegram = {
           r = 138;
           g = 173;
           b = 244;
         };
         vesktop = {
+          r = 88;
+          g = 101;
+          b = 242;
+        };
+        discord = {
           r = 88;
           g = 101;
           b = 242;
@@ -105,7 +104,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = {
     home.file.".config/notification-light/config.json".source = configJson;
 
     home.packages = [ pkg ];
