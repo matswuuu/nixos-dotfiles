@@ -8,7 +8,7 @@
 {
   imports = [
     ../../nixos/profiles/desktop-niri.nix
-    ../../nixos/hardware/openrgb.nix
+    ../../nixos/hardware/rgb-off.nix
     ../../nixos/hardware/scanner.nix
     ../../nixos/services/ollama/default.nix
     #../../nixos/services/lact/default.nix

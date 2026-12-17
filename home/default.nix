@@ -7,7 +7,6 @@
     ./modules/alacritty/default.nix
     ./modules/bar/default.nix
     ./modules/screenshot/default.nix
-    ./modules/cliphist/default.nix
     ./modules/clipman/default.nix
     ./modules/kdeconnect/default.nix
     ./modules/fastfetch/default.nix
@@ -20,7 +19,6 @@
     ./modules/java/default.nix
     ./modules/gradle/default.nix
     ./modules/kitty/default.nix
-    ./modules/lazydocker/default.nix
     ./modules/btop/default.nix
     ./modules/udiskie/default.nix
     ./modules/yazi/default.nix
@@ -34,7 +32,6 @@
     ./modules/notification-light/default.nix
     ./modules/obsidian/default.nix
     ./modules/ai/opencode/default.nix
-    ./modules/anki/default.nix
     ./modules/nixcord/default.nix
     ./modules/openidea/default.nix
     ./modules/mimeapps/default.nix

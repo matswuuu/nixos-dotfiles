@@ -2,8 +2,10 @@
 
 {
   imports = [
-
+    ../../../home/modules/music/default.nix
   ];
+
+  programs.music.client.enable = true;
 
   session.niri = {
     main-path = ./config.kdl;

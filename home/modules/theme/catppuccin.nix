@@ -13,9 +13,6 @@
     btop = {
       enable = true;
     };
-    dunst = {
-      enable = true;
-    };
     fish = {
       enable = true;
     };

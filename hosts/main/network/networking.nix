@@ -1,5 +1,7 @@
-{ config, pkgs, ... }:
+{ config, pkgs, username, ... }:
 {
+  users.users.${username}.extraGroups = [ "networkmanager" ];
+
   boot = {
     kernelParams = [
       "pcie_aspm=off"

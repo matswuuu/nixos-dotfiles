@@ -11,9 +11,7 @@
 
     ../hardware/bluetooth.nix
     ../hardware/tablet.nix
-    ../hardware/uinput.nix
 
-    ../services/blocky.nix
     ../services/openssh.nix
     ../services/polkit.nix
     ../services/security.nix

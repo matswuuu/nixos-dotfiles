@@ -1,47 +1,22 @@
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, config, ... }:
 {
   nixpkgs.config = {
     allowUnfree = true;
-    permittedInsecurePackages = [
-      "openssl-1.1.1w"
-      "pnpm-10.29.2"
-    ];
   };
 
   environment.systemPackages = with pkgs; [
     codebase-memory-mcp
 
     google-chrome
-    home-manager
 
-    amnezia-vpn
-    amneziawg-go
-    amneziawg-tools
-    sing-box
+    libsecret # secret-tool CLI
 
-    ntfs3g
-    libsecret
-    gnome-keyring
-
-    linuxPackages.cpupower
-    dunst
-    libnotify
-
-    # Bluetooth
-    bluez
-    bluez-tools
-
-    docker-compose
+    config.boot.kernelPackages.cpupower
 
     sops
     age
-
-    # xwayland
+    
     xwayland-satellite
-    wl-clipboard-rs
-    xclip
-    xsel
-    cliphist
   ];
 
   fonts = {

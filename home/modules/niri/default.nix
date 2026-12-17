@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -43,20 +42,6 @@ in
         "\n"
         (lib.concatMapStrings (name: "include \"./${name}\"\n") cfg.includes)
       ];
-    };
-
-    systemd.user.services.xwayland-satellite = {
-      Unit = {
-        Description = "Rootless Xwayland inside Wayland";
-        After = [ "graphical-session-pre.target" ];
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${pkgs.xwayland-satellite}/bin/xwayland-satellite";
-      };
-      Install = {
-        WantedBy = [ "graphical-session.target" ];
-      };
     };
   };
 }

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, username, ... }:
 
 {
   virtualisation.docker = {
@@ -13,4 +13,6 @@
       ];
     };
   };
+
+  users.users.${username}.extraGroups = [ "docker" ];
 }

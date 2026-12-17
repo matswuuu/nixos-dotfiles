@@ -1,5 +1,7 @@
-{ config, ... }:
+{ config, username, ... }:
 {
+  users.users.${username}.extraGroups = [ "networkmanager" ];
+
   networking = {
     hostName = "laptop";
     networkmanager = {

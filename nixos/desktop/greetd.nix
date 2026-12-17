@@ -17,4 +17,7 @@ in
       };
     };
   };
+
+  # Unlock gnome-keyring via PAM when logging in through greetd
+  security.pam.services.greetd.enableGnomeKeyring = true;
 }

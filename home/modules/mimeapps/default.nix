@@ -1,8 +1,3 @@
-{ ... }:
-
-# Home Manager owns ~/.config/mimeapps.list once xdg.mimeApps is enabled
-# (e.g. by the openidea module), so handlers apps used to register at
-# runtime must be declared here instead.
 {
   xdg.mimeApps = {
     enable = true;

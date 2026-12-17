@@ -1,14 +1,4 @@
 {
-  # Temporary compat: nixpkgs removed buildGo125Module on 2026-09-15,
-  # but sops-nix master still calls it (pkgs/sops-install-secrets).
-  # Alias it to the current builder until upstream migrates.
-  # TODO: drop once sops-nix uses buildGo126Module+.
-  nixpkgs.overlays = [
-    (final: prev: {
-      buildGo125Module = prev.buildGo126Module;
-    })
-  ];
-
   nix = {
     settings = {
       experimental-features = [

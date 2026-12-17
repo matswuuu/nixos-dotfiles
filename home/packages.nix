@@ -1,8 +1,7 @@
 { pkgs, inputs, ... }:
 {
   home.packages = with pkgs; [
-    # VPN GUI (github:matswuuu/matswuuu-vpn); connecting elevates through pkexec/polkit
-#    inputs.matswuuu-vpn.packages.${pkgs.stdenv.hostPlatform.system}.matswuuu-vpn-app
+    inputs.matswuuu-vpn.packages.${pkgs.stdenv.hostPlatform.system}.matswuuu-vpn-app
 
     # Cursor
     numix-cursor-theme
@@ -65,32 +64,21 @@
     # Wayland
     wofi
     wl-clipboard
-    cliphist
-
-    oci-cli
 
     # Wallpaper
     mpvpaper
     awww
 
-    # RGB controller
-    openrgb
-
     # Catppuccin
     catppuccin-kvantum
     catppuccin-kde
 
-    # Social (Telegram is matswuuugram-desktop, see home/modules/telegram)
-
     # Code stuff
     jetbrains-toolbox
     insomnia
-    lazydocker
     claude-code
-    # llama-cpp-rocm # llama-cli, llama-server (ROCm/AMD GPU)
 
     # Java
-    visualvm
     eclipse-mat
 
     # JS
