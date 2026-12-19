@@ -38,7 +38,6 @@
     };
     matswuuugram-desktop = {
       url = "git+https://github.com/matswuuu/matswuuugram-desktop?submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     matswuuu-vpn = {
       url = "github:matswuuu/matswuuu-vpn";

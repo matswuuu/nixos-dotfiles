@@ -7,12 +7,16 @@
 # Remote access to OpenCode from behind CGNAT, via the generic reverse
 # tunnel (home/modules/reverse-tunnel):
 #
-#   browser ──HTTPS──▶ VDS (Caddy, <domain from domainFile>) ══ reverse-tunnel ══▶ 127.0.0.1:<port>
+#   browser ──HTTPS──▶ VDS (Caddy, <domain>) ══ reverse-tunnel ══▶ 127.0.0.1:<port>
+#
+# The Caddy site and the tunnel's allowed listener on the VDS come from
+# ~/infra (ansible group_vars/reverse_tunnel: forward "opencode").
 #
 # The TUI starts its own server on a random port, so a separate
 # `opencode serve` on a fixed port is run as a user service. It is protected
 # by OpenCode's own HTTP basic auth (user "opencode", password from sops),
-# and it only listens on loopback both here and on the VDS.
+# and it only listens on loopback here; on the VDS it is bound on docker0
+# for Caddy only.
 let
   cfg = config.services.opencode-remote;
 in
@@ -29,7 +33,7 @@ in
     remotePort = lib.mkOption {
       type = lib.types.port;
       default = 4096;
-      description = "Port bound on the VDS loopback; Caddy proxies to it.";
+      description = "Port bound on the VDS (docker0); Caddy proxies to it. Must match ~/infra.";
     };
 
     workdir = lib.mkOption {
@@ -42,7 +46,7 @@ in
       type = lib.types.str;
       default = config.sops.secrets."opencode/domain".path;
       defaultText = lib.literalExpression ''config.sops.secrets."opencode/domain".path'';
-      description = "File holding the public domain Caddy serves OpenCode on (also the allowed CORS origin); read at runtime.";
+      description = "File holding the public domain Caddy serves OpenCode on (set in ~/infra), used as the allowed CORS origin; read at runtime.";
     };
   };
 
@@ -58,7 +62,8 @@ in
 
     services.reverse-tunnel.forwards.opencode = {
       localPort = cfg.port;
-      inherit (cfg) remotePort domainFile;
+      inherit (cfg) remotePort;
+      expose = "caddy";
     };
 
     systemd.user.services.opencode-server = {

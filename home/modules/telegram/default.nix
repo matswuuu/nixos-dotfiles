@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
@@ -10,8 +11,9 @@ let
 
   secret = name: config.sops.secrets."telegram/${name}".path;
 
-  # From the overlay in nixos/programs/matswuuugram-desktop.nix, built with ccache.
-  unwrapped = pkgs.matswuuugram-desktop;
+  # Pinned by the flake input's own lock, so CI builds match exactly.
+  unwrapped =
+    inputs.matswuuugram-desktop.packages.${pkgs.stdenv.hostPlatform.system}.matswuuugram-desktop;
 
   # Writes cfg.settings into tdata/settingss (see settings.py).
   applySettings = pkgs.writeShellScript "matswuuugram-apply-settings" ''

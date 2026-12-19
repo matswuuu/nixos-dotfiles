@@ -7,8 +7,6 @@
   environment.systemPackages = with pkgs; [
     codebase-memory-mcp
 
-    google-chrome
-
     libsecret # secret-tool CLI
 
     config.boot.kernelPackages.cpupower

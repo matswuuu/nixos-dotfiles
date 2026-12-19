@@ -1,20 +1,21 @@
 { config, ... }:
 
 {
-  # Reverse SSH tunnel to the VDS (see home/modules/reverse-tunnel). Modules
-  # add their own `forwards`; after changing them, rebuild and run
-  # `reverse-tunnel-setup` once to re-provision the VDS (user, sshd, Caddy).
+  # Reverse SSH tunnel to ru-1 (see home/modules/reverse-tunnel). The ru-1
+  # side is managed by ~/infra (ansible group_vars/reverse_tunnel/main.yml):
+  # keep its forward list in sync with the forwards here and in other
+  # modules (e.g. opencode on 4096, expose = "caddy").
   services.reverse-tunnel = {
     enable = true;
     hostFile = config.sops.secrets."vds/host".path;
     user = "tunnel";
-    # ~/.ssh/config alias (home/modules/ssh), root + yoru key
-    adminSshFile = config.sops.secrets."vds/admin_ssh".path;
-    # PC sshd reachable on the VDS at 127.0.0.1:2222 (not public):
-    #   ssh -J ru-1 -p 2222 matswuuu@127.0.0.1
+    # ru-1's sshd after the Ansible bootstrap (terraform ssh_port).
+    sshPort = 2222;
+    # PC sshd reachable on ru-1 at 127.0.0.1:2022 (not public; 2222 is ru-1's own sshd):
+    #   ssh -J ru-1 -p 2022 matswuuu@127.0.0.1
     forwards.ssh = {
       localPort = 22;
-      remotePort = 2222;
+      remotePort = 2022;
     };
     # Syncthing sync protocol (nixos/services/syncthing.nix) is publicly
     # reachable at tcp://<vds>:22000, so peers can connect directly despite
@@ -25,7 +26,7 @@
     forwards.syncthing = {
       localPort = 22000;
       remotePort = 22000;
-      public = true;
+      expose = "public";
     };
   };
 }

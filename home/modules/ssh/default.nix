@@ -1,9 +1,6 @@
 { config, lib, ... }:
 
 {
-  # Private keys live in Bitwarden (its SSH agent is SSH_AUTH_SOCK, see
-  # nixos/programs/ssh.nix). identityFile points at the *public* key so ssh
-  # asks the agent for that exact key; identitiesOnly stops it offering others.
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
@@ -24,19 +21,17 @@
         identityFile = "~/.ssh/gitlab.pub";
         identitiesOnly = true;
       };
-
-      "ru-1" = {
-        user = "root";
-        port = 22;
-        identityFile = "~/.ssh/yoru/ru-1.pub";
-        identitiesOnly = true;
-      };
     };
   };
 
   sops.templates."ssh-hosts".content = ''
-    Host ru-1
-      HostName ${config.sops.placeholder."vds/host"}
+    Host ${config.sops.placeholder."ssh/hosts/ru-1"}
+      IdentityFile ~/.ssh/yoru/ru-1.pub
+      IdentitiesOnly yes
+
+    Host ${config.sops.placeholder."ssh/hosts/nl-1"}
+      IdentityFile ~/.ssh/yoru/nl-1.pub
+      IdentitiesOnly yes
   '';
 
   home.file.".ssh/config".enable = false;
