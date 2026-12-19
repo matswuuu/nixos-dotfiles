@@ -64,17 +64,17 @@ in
 
     home.packages = [ matswuuugram-desktop ];
 
-    # Copied from materialgram (Dec 2026). The theme comes from cutefox.
+    # Synced from the live matswuuugram tdata (Dec 2026). The theme comes from cutefox.
     programs.matswuuugram.settings = {
       top = {
-        scalePercent = 105;
+        scalePercent = 100;
         autoStart = false;
         startMinimized = false;
         sendToMenu = false;
         powerSaving = 0;
       };
       app = {
-        # Notifications: all off (sound, desktop, taskbar flash).
+        # Notifications
         soundNotify = false;
         desktopNotify = false;
         flashBounceNotify = false;
@@ -86,7 +86,7 @@ in
         notifyFromAll = true; # all accounts
         notifyAboutPinned = true;
         includeMutedCounter = false;
-        includeMutedCounterFolders = true;
+        includeMutedCounterFolders = false;
         countUnreadMessages = true;
         skipToastsInFocus = false;
 
@@ -115,24 +115,24 @@ in
 
         # Media
         songVolume = 0.9;
-        videoVolume = 1.0;
-        videoPlaybackSpeed = -170;
+        videoVolume = 0.9;
+        videoPlaybackSpeed = -120;
         voicePlaybackSpeed = -120;
-        audioPlaybackSpeed = -170;
-        videoQuality = 2160;
+        audioPlaybackSpeed = -120;
+        videoQuality = 0; # auto
         hardwareAcceleratedVideo = false;
         callAudioDuckingEnabled = true;
 
         # Window and layout
         adaptiveForWide = true;
-        nativeWindowFrame = false;
+        nativeWindowFrame = true; # Qt's window frame instead of Telegram's own title bar
         workMode = 0; # window and tray
         closeBehavior = 0;
         trayIconMonochrome = true;
         thirdSectionInfoEnabled = true;
-        dialogsWithChatWidthRatio = 0.314516;
-        dialogsNoChatWidthRatio = 0.314516;
-        chatFiltersHorizontal = false;
+        dialogsWithChatWidthRatio = 0.295135;
+        dialogsNoChatWidthRatio = 0.295135;
+        chatFiltersHorizontal = true;
         chatFiltersTabsMode = 0;
         mainMenuAccountsShown = false;
         tabbedSelectorSectionEnabled = false;
@@ -147,6 +147,12 @@ in
         # Privacy
         autoLock = 3600;
         moderateModeEnabled = false;
+
+        # Fork-specific toggles, merged into the prefs map ("\x01" = on).
+        prefs = {
+          chat-list-on-right = builtins.fromJSON ''"\u0001"'';
+          hide-sponsored-messages = builtins.fromJSON ''"\u0001"'';
+        };
       };
     };
   };

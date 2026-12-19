@@ -3,10 +3,6 @@
 
   inputs = {
     nixpkgs = {
-      # Pinned: nixpkgs moved pkgs.discord to pkgs/by-name and dropped the
-      # `source` argument that nixcord passes via `discord.override`, which
-      # breaks evaluation of system.build.toplevel. Unpin once nixcord
-      # supports the refactor.
       url = "github:nixos/nixpkgs/nixos-unstable";
     };
     nixpkgs-stable = {
@@ -41,13 +37,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     matswuuugram-desktop = {
-      url = "git+file:///home/matswuuu/matswuuugram-desktop";
+      url = "git+https://github.com/matswuuu/matswuuugram-desktop?submodules=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-#    matswuuu-vpn = {
-#      url = "github:matswuuu/matswuuu-vpn";
-#      inputs.nixpkgs.follows = "nixpkgs";
-#    };
+    matswuuu-vpn = {
+      url = "github:matswuuu/matswuuu-vpn";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

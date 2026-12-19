@@ -66,7 +66,16 @@ output "DP-2" {
 
 window-rule {
     match app-id="firefox"
+    exclude app-id="firefox" title="^Picture-in-Picture$"
     open-on-workspace "1";
+}
+
+window-rule {
+    match app-id="firefox" title="^Picture-in-Picture$"
+    open-floating true
+    default-column-width { fixed 480; }
+    default-window-height { fixed 270; }
+    default-floating-position x=32 y=32 relative-to="bottom-right"
 }
 
 window-rule {
@@ -82,6 +91,12 @@ window-rule {
 
 window-rule {
     match app-id="vesktop" at-startup=true
+    open-on-workspace "3";
+    default-column-width { proportion 0.5; }
+}
+
+window-rule {
+    match app-id="com.discord.libdiscord" at-startup=true
     open-on-workspace "3";
     default-column-width { proportion 0.5; }
 }

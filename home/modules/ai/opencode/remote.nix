@@ -66,18 +66,27 @@ in
       Service = {
         WorkingDirectory = cfg.workdir;
         ExecStart = toString (
+          # Fail (and let Restart= retry) instead of starting with an empty
+          # password: OpenCode would silently generate a random one, and the
+          # CORS origin would be just "https://".
           pkgs.writeShellScript "opencode-server" ''
-            OPENCODE_SERVER_PASSWORD="$(cat ${config.sops.secrets."opencode/server/password".path})"
+            set -euo pipefail
+            OPENCODE_SERVER_PASSWORD="$(< ${config.sops.secrets."opencode/server/password".path})"
+            domain="$(< ${lib.escapeShellArg cfg.domainFile})"
+            [[ -n "$OPENCODE_SERVER_PASSWORD" && -n "$domain" ]] || { echo "opencode-server: empty secret" >&2; exit 1; }
             export OPENCODE_SERVER_PASSWORD
             exec ${lib.getExe config.programs.opencode.package} serve \
               --hostname 127.0.0.1 --port ${toString cfg.port} \
-              --cors "https://$(< ${lib.escapeShellArg cfg.domainFile})"
+              --cors "https://$domain"
           ''
         );
         Restart = "on-failure";
         RestartSec = 5;
       };
       Unit.After = [ "sops-nix.service" ];
+      Unit.Requires = [ "sops-nix.service" ];
+      # Keep retrying until sops-nix has decrypted the secrets.
+      Unit.StartLimitIntervalSec = 0;
       Install.WantedBy = [ "default.target" ];
     };
   };

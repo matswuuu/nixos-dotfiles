@@ -225,7 +225,8 @@ let
       # fetch the new image instead of its cached copy.
       wall="cutefox-wall.''${img##*.}"
       stamp="$(date +%s)"
-      for themes in ${lib.escapeShellArgs discordThemeDirs}; do
+      discord_dirs=(${lib.escapeShellArgs discordThemeDirs})
+      for themes in "''${discord_dirs[@]}"; do
         mkdir -p "$themes"
         cp "$img" "$themes/.$wall.tmp"
         mv "$themes/.$wall.tmp" "$themes/$wall"

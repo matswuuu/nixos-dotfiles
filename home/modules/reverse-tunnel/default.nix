@@ -26,6 +26,7 @@
 # domains are given as files (e.g. sops secrets) and only read at runtime, so
 # they stay out of the repo and the Nix store. Forwards without a domain are only reachable on the VDS loopback, e.g. via
 #   ssh -J root@vds -p <remotePort> user@127.0.0.1
+# unless `public = true`, which binds them on 0.0.0.0 as a plain TCP port.
 let
   cfg = config.services.reverse-tunnel;
   forwards = lib.attrValues cfg.forwards;
@@ -58,6 +59,15 @@ let
           example = lib.literalExpression ''config.sops.secrets."app/domain".path'';
           description = "File holding the public domain Caddy serves this forward on; null keeps it loopback-only.";
         };
+        public = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = ''
+            Bind the port on all VDS interfaces (0.0.0.0) instead of loopback
+            and open it in the VDS firewall: a raw public TCP port, for
+            protocols Caddy can't front (e.g. Syncthing). Excludes domainFile.
+          '';
+        };
       };
     };
 
@@ -86,6 +96,7 @@ let
           "--forward "
           + lib.escapeShellArg "${f.name}:${toString f.remotePort}"
           + lib.optionalString (f.domainFile != null) '':"$(< ${lib.escapeShellArg f.domainFile})"''
+          + lib.optionalString f.public " --public ${lib.escapeShellArg f.name}"
         ) forwards}
         "$@"
       )
@@ -151,6 +162,10 @@ in
         assertion = lib.allUnique (lib.filter (d: d != null) (map (f: f.domainFile) forwards));
         message = "services.reverse-tunnel.forwards: domainFile values must be unique.";
       }
+      {
+        assertion = lib.all (f: !(f.public && f.domainFile != null)) forwards;
+        message = "services.reverse-tunnel.forwards: `public` and `domainFile` are mutually exclusive.";
+      }
     ];
 
     # Extra args go to vds-setup.sh, e.g.
@@ -177,13 +192,14 @@ in
             + lib.concatStringsSep " " (
               [
                 "${lib.getExe pkgs.openssh}"
-            "-N -T -F /dev/null"
+                "-N -T -F /dev/null"
                 "-i ${cfg.keyFile} -o IdentitiesOnly=yes -o IdentityAgent=none"
                 "-o UserKnownHostsFile=${cfg.keyFile}_known_hosts -o StrictHostKeyChecking=accept-new"
                 "-o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
               ]
               ++ map (
-                f: "-R 127.0.0.1:${toString f.remotePort}:${f.localHost}:${toString f.localPort}"
+                f:
+                "-R ${if f.public then "0.0.0.0" else "127.0.0.1"}:${toString f.remotePort}:${f.localHost}:${toString f.localPort}"
               ) forwards
               ++ [
                 "-p ${toString cfg.sshPort}"

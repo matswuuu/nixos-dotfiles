@@ -14,6 +14,13 @@
     };
   };
 
+  # Syncthing only creates the .stfolder marker for directories it creates
+  # itself; .stignore from ignorePatterns can create the dir first.
+  systemd.tmpfiles.rules = [
+    "d /home/${username}/Documents/phone-photos 0755 ${username} users -"
+    "d /home/${username}/Documents/phone-photos/.stfolder 0755 ${username} users -"
+  ];
+
   services.syncthing = {
     enable = true;
     user = username;
@@ -29,28 +36,60 @@
       gui.user = username;
 
       devices = {
-        peer = {
+        s24fe-phone = {
           id = "D3VZM5S-4BM33TO-AA7VK6A-QRLGC67-RT2QRIF-CA4ULRP-ZDN6ZZG-VKIAFQG";
         };
       };
 
       folders = {
+        "identity" = {
+          path = "/home/${username}/Documents/identity";
+          devices = [ "s24fe-phone" ];
+        };
         "obsidian-work" = {
           path = "/home/${username}/Documents/Obsidian/Work";
-          devices = [ "peer" ];
+          devices = [ "s24fe-phone" ];
         };
         "obsidian-personal" = {
           path = "/home/${username}/Documents/Obsidian/Personal";
-          devices = [ "peer" ];
+          devices = [ "s24fe-phone" ];
         };
         "school" = {
           path = "/home/${username}/Documents/school";
-          devices = [ "peer" ];
+          devices = [ "s24fe-phone" ];
         };
-        # Filled by home/modules/vaultwarden-backup (main only).
         "vaultwarden-backup" = {
           path = "/home/${username}/Backups/vaultwarden";
-          devices = [ "peer" ];
+          devices = [ "s24fe-phone" ];
+        };
+        "phone-photos" = {
+          path = "/home/${username}/Documents/phone-photos";
+          devices = [ "s24fe-phone" ];
+          type = "receiveonly";
+          ignoreDelete = true;
+          versioning = {
+            type = "trashcan";
+            params.cleanoutDays = "0";
+          };
+          ignorePatterns = [
+            "(?i).trashed-*"
+            "(?i).pending-*"
+          ]
+          ++ map (ext: "(?i)!*.${ext}") [
+            "jpg"
+            "jpeg"
+            "png"
+            "gif"
+            "webp"
+            "heic"
+            "heif"
+            "avif"
+            "bmp"
+            "tif"
+            "tiff"
+            "dng"
+          ]
+          ++ [ "*" ];
         };
       };
     };

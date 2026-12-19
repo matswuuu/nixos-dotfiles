@@ -11,7 +11,6 @@
     fastfetch
     htop
     lm_sensors
-    wget
     git
     gh # GitHub CLI
     sshuttle
@@ -88,7 +87,6 @@
     obs-studio
 
     bitwarden-desktop
-    cryptomator # Encrypted vaults (FUSE)
 
     # Gaming
     steam

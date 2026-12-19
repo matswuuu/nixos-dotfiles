@@ -5,6 +5,8 @@
 #   * makes sure sshd allows TCP forwarding for that user
 #   * for forwards with a domain: installs Caddy and adds a site
 #     <domain> -> 127.0.0.1:<port>, and opens 80/443 in ufw/firewalld
+#   * for --public forwards: lets the tunnel bind 0.0.0.0:<port> instead
+#     (plain TCP, no Caddy) and opens <port>/tcp in ufw/firewalld
 #   * removes Caddy sites of this tunnel user that are no longer listed
 #
 # Idempotent: safe to re-run (to rotate the key, add/remove forwards, ...).
@@ -30,13 +32,15 @@ Usage: vds-setup.sh --pubkey 'ssh-ed25519 AAAA...' --forward NAME:PORT[:DOMAIN].
                               Repeatable.
   --user USER                 Tunnel user name (default: tunnel)
   --basic-auth NAME:USER:PASS Caddy basic auth in front of forward NAME (repeatable)
+  --public NAME               Bind forward NAME on 0.0.0.0 (raw public TCP port,
+                              no domain/Caddy) and open it in the firewall (repeatable)
   --email EMAIL               ACME account e-mail for Let's Encrypt (optional)
 EOF
 }
 
 PUBKEY="" TUSER=tunnel EMAIL=""
 FORWARDS=()
-declare -A BASIC_AUTH=()
+declare -A BASIC_AUTH=() PUBLIC=()
 while (($#)); do
   case "$1" in
     --pubkey) PUBKEY="$2"; shift 2 ;;
@@ -44,6 +48,7 @@ while (($#)); do
     --user) TUSER="$2"; shift 2 ;;
     --basic-auth) BASIC_AUTH["${2%%:*}"]="${2#*:}"; shift 2 ;;
     --email) EMAIL="$2"; shift 2 ;;
+    --public) PUBLIC["$2"]=1; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 1 ;;
   esac
@@ -73,17 +78,25 @@ done
 for name in "${!BASIC_AUTH[@]}"; do
   [[ -n "${DOMAIN_OF[$name]:-}" ]] || { echo "--basic-auth for '$name', which has no domain" >&2; exit 1; }
 done
+for name in "${!PUBLIC[@]}"; do
+  [[ -n "${PORT_OF[$name]:-}" ]] || { echo "--public for unknown forward '$name'" >&2; exit 1; }
+  [[ -z "${DOMAIN_OF[$name]}" ]] || { echo "--public forward '$name' can't have a domain" >&2; exit 1; }
+done
 [[ $EUID -eq 0 ]] || { echo "must run as root" >&2; exit 1; }
 
 log() { printf '\e[1;34m==>\e[0m %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # Listeners the tunnel key may open on the VDS (loopback only).
+# Public forwards bind 0.0.0.0, which needs GatewayPorts clientspecified;
+# permitlisten still pins every port to its exact bind address.
 LISTEN_OPTS="" LISTEN_SSHD=""
-HAS_DOMAIN=""
+HAS_DOMAIN="" GATEWAY_PORTS=no
 for name in "${NAMES[@]}"; do
-  LISTEN_OPTS+="permitlisten=\"127.0.0.1:${PORT_OF[$name]}\","
-  LISTEN_SSHD+=" 127.0.0.1:${PORT_OF[$name]}"
+  bind=127.0.0.1
+  if [[ -n "${PUBLIC[$name]:-}" ]]; then bind=0.0.0.0 GATEWAY_PORTS=clientspecified; fi
+  LISTEN_OPTS+="permitlisten=\"$bind:${PORT_OF[$name]}\","
+  LISTEN_SSHD+=" $bind:${PORT_OF[$name]}"
   [[ -z "${DOMAIN_OF[$name]}" ]] || HAS_DOMAIN=1
 done
 
@@ -118,7 +131,7 @@ if grep -qE '^\s*Include\s+/etc/ssh/sshd_config\.d/' /etc/ssh/sshd_config 2>/dev
 Match User $TUSER
     AllowTcpForwarding remote
     PermitListen${LISTEN_SSHD}
-    GatewayPorts no
+    GatewayPorts $GATEWAY_PORTS
     X11Forwarding no
     AllowAgentForwarding no
     PermitTTY no
@@ -256,6 +269,18 @@ if [[ -n "$CADDY_CHANGED" ]] && have caddy; then
 fi
 
 # --- firewall ------------------------------------------------------------
+# (Ports of forwards that stop being public are not closed automatically.)
+for name in "${!PUBLIC[@]}"; do
+  port="${PORT_OF[$name]}"
+  if have ufw && ufw status 2>/dev/null | grep -q 'Status: active'; then
+    log "ufw: allowing $port/tcp ($name)"
+    ufw allow "$port/tcp" >/dev/null
+  elif have firewall-cmd && firewall-cmd --state >/dev/null 2>&1; then
+    log "firewalld: allowing $port/tcp ($name)"
+    firewall-cmd -q --permanent --add-port="$port/tcp"
+    firewall-cmd -q --reload
+  fi
+done
 if [[ -n "$HAS_DOMAIN" ]]; then
   if have ufw && ufw status 2>/dev/null | grep -q 'Status: active'; then
     log "ufw: allowing 80,443/tcp"
@@ -272,7 +297,9 @@ log "Done."
 echo "   Once the PC tunnel is up, check here with:"
 for name in "${NAMES[@]}"; do
   port="${PORT_OF[$name]}" domain="${DOMAIN_OF[$name]}"
-  if [[ -n "$domain" ]]; then
+  if [[ -n "${PUBLIC[$name]:-}" ]]; then
+    echo "     $name: ss -ltn 'sport = :$port'   (public TCP: 0.0.0.0:$port)"
+  elif [[ -n "$domain" ]]; then
     echo "     $name: ss -ltn 'sport = :$port'   (public: https://$domain, DNS must point here)"
   else
     echo "     $name: ss -ltn 'sport = :$port'   (loopback only; ssh -L / -J through this VDS)"

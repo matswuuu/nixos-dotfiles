@@ -2,7 +2,6 @@
 
 {
   imports = [
-    ../../../home/modules/music/default.nix
     ./services/reverse-tunnel.nix
     ./services/opencode-remote.nix
     ./services/vaultwarden-backup.nix
