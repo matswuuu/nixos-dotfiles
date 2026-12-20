@@ -17,6 +17,10 @@
         "display": "none",
         "log": true
       },
+      "terminal": {
+        "display": "none",
+        "log": true
+      },
       "tools": {
         "display": "none",
         "log": true
