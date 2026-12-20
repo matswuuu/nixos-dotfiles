@@ -9,6 +9,10 @@
   },
   "notifications": {
     "groups": {
+      "plugins": {
+        "display": "none",
+        "log": true
+      },
       "system": {
         "display": "none",
         "log": true
