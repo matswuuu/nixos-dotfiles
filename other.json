@@ -9,11 +9,23 @@
   },
   "notifications": {
     "groups": {
+      "plugins": {
+        "display": "none",
+        "log": true
+      },
       "system": {
         "display": "none",
         "log": true
       },
+      "terminal": {
+        "display": "none",
+        "log": true
+      },
       "tools": {
+        "display": "none",
+        "log": true
+      },
+      "vcs": {
         "display": "none",
         "log": true
       }

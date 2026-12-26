@@ -241,6 +241,9 @@
         "parent": "dark"
       }
     },
+    "inlay": {
+      "other": false
+    },
     "softWrap": false,
     "stickyScroll": false
   },
