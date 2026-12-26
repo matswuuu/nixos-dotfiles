@@ -41,6 +41,20 @@ let
     }
     .${f.expose};
 
+  # ProxyCommand that connects to the VDS through the interface holding the
+  # main table's default route, bound with SO_BINDTODEVICE (allowed
+  # unprivileged since Linux 5.7). That keeps the tunnel off a full-device
+  # VPN TUN (sing-box auto_route + strict_route): its ip rules send every
+  # locally generated socket, whatever its source address, to the TUN, and
+  # only a device-bound socket escapes. Through the proxy the long-lived ssh
+  # connection stalled every few minutes ("server not responding"). With no
+  # default route in main, it connects unbound, i.e. as plain ssh would.
+  connect = pkgs.writeShellScript "reverse-tunnel-connect" ''
+    dev=$(${lib.getExe' pkgs.iproute2 "ip"} -4 route show table main default \
+      | ${lib.getExe pkgs.gawk} '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+    exec ${lib.getExe pkgs.socat} - "TCP4:$1:$2''${dev:+,so-bindtodevice=$dev}"
+  '';
+
   forwardModule =
     { name, ... }:
     {
@@ -111,6 +125,15 @@ in
       default = "172.17.0.1";
       description = "docker0 address on the VDS (reverse_tunnel_docker_host in ~/infra); `caddy` forwards bind here.";
     };
+    bypassVpn = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Connect through the physical interface with the main routing table's
+        default route (SO_BINDTODEVICE), bypassing a VPN TUN that captures all
+        traffic. IPv4 only.
+      '';
+    };
 
     forwards = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule forwardModule);
@@ -169,6 +192,7 @@ in
                 "-o UserKnownHostsFile=${cfg.keyFile}_known_hosts -o StrictHostKeyChecking=accept-new"
                 "-o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
               ]
+              ++ lib.optional cfg.bypassVpn "-o ${lib.escapeShellArg "ProxyCommand=${connect} %h %p"}"
               ++ map (
                 f: "-R ${bindOf f}:${toString f.remotePort}:${f.localHost}:${toString f.localPort}"
               ) forwards

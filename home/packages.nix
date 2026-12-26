@@ -2,6 +2,7 @@
 {
   home.packages = with pkgs; [
     inputs.matswuuu-vpn.packages.${pkgs.stdenv.hostPlatform.system}.matswuuu-vpn-app
+    inputs.korsai.packages.${pkgs.stdenv.hostPlatform.system}.korsai # Rust anti-slop linter
 
     # Cursor
     numix-cursor-theme
@@ -36,6 +37,7 @@
     ncdu # cli disk analyzer
     pwgen # cli password generator
     mpv # video player
+    feishin # Navidrome client (nixos/services/music)
     speedtest-cli # Internet speed test
     sshpass # Non-interactive ssh password auth
     iptables
@@ -73,7 +75,6 @@
     catppuccin-kde
 
     # Code stuff
-    jetbrains-toolbox
     insomnia
     claude-code
 
@@ -82,6 +83,7 @@
 
     # JS
     nodejs
+    pnpm
 
     # Visual
     obs-studio

@@ -54,6 +54,7 @@ in
         app:        Core::Settings fields (settings.py APP); bools are fine,
                     speeds are raw (x100, negative = toggle off)
         nightTheme: path of a .tdesktop-theme applied as the night theme
+        prefFiles:  fork prefs read from files at launch (for secrets)
       `python3 settings.py dump <tdata>` prints the current values.
     '';
   };
@@ -62,6 +63,7 @@ in
     sops.secrets = {
       "telegram/api_id" = { };
       "telegram/api_hash" = { };
+      "telegram/groq_api_key" = { };
     };
 
     home.packages = [ matswuuugram-desktop ];
@@ -154,8 +156,10 @@ in
         prefs = {
           chat-list-on-right = builtins.fromJSON ''"\u0001"'';
           hide-sponsored-messages = builtins.fromJSON ''"\u0001"'';
+          hide-typing-indicator = builtins.fromJSON ''"\u0001"'';
         };
       };
+      prefFiles."speech.groq_api_key" = secret "groq_api_key";
     };
   };
 }

@@ -28,5 +28,15 @@
       remotePort = 22000;
       expose = "public";
     };
+    forwards.navidrome = {
+      localPort = 4533;
+      remotePort = 4533;
+      expose = "caddy";
+    };
+    forwards.koito = {
+      localPort = 4110;
+      remotePort = 4110;
+      expose = "caddy";
+    };
   };
 }

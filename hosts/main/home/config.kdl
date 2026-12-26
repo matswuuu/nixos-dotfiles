@@ -79,6 +79,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id="feishin"
+    open-on-workspace "1";
+}
+
+window-rule {
     match app-id="jetbrains-idea"
     open-on-workspace "2";
 }
@@ -113,6 +118,7 @@ window-rule {
 }
 
 spawn-at-startup "firefox"
+spawn-at-startup "feishin"
 spawn-at-startup "vesktop"
 spawn-at-startup "Telegram"
 spawn-at-startup "obsidian"

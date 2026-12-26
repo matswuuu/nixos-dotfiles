@@ -1,0 +1,9 @@
+{
+  "name": "New Arrivals",
+  "comment": "Albums added to library/ in the last 30 days (Lidarr's new releases and your own additions), newest first. Managed in nixos-dotfiles (nixos/services/music/playlists).",
+  "all": [
+    { "startsWith": { "filepath": "library/" } },
+    { "inTheLast": { "albumdateadded": 30 } }
+  ],
+  "sort": "-albumdateadded,album,discnumber,tracknumber"
+}

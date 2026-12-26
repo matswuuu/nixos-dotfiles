@@ -228,9 +228,14 @@ let
       discord_dirs=(${lib.escapeShellArgs discordThemeDirs})
       for themes in "''${discord_dirs[@]}"; do
         mkdir -p "$themes"
-        cp "$img" "$themes/.$wall.tmp"
+        # Store images are read-only and cp keeps that mode, so a temp file
+        # left by an interrupted run can't be overwritten: remove it first
+        # and give the copy a writable mode.
+        rm -f "$themes/.$wall.tmp"
+        cp --no-preserve=mode "$img" "$themes/.$wall.tmp"
         mv "$themes/.$wall.tmp" "$themes/$wall"
-        find "$themes" -maxdepth 1 -name 'cutefox-wall.*' ! -name "$wall" -delete
+        find "$themes" -maxdepth 1 \( -name 'cutefox-wall.*' -o -name '.cutefox-wall.*.tmp' \) \
+          ! -name "$wall" -delete
         {
           cat ${discordCss}
           jq -r --arg wall "vencord:///themes/$wall?v=$stamp" -f ${./theme.jq} "$cache/wal/colors.json"

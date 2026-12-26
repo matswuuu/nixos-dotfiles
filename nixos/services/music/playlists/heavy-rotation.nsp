@@ -1,0 +1,11 @@
+{
+  "name": "Heavy Rotation",
+  "comment": "Tracks played 3+ times and within the last 60 days, the 300 most played. Download it in Finamp: it syncs on start, adding tracks that get hot and deleting ones that drop out. Managed in nixos-dotfiles (nixos/services/music/playlists).",
+  "all": [
+    { "gt": { "playcount": 2 } },
+    { "inTheLast": { "lastplayed": 60 } }
+  ],
+  "sort": "-playcount,-lastplayed",
+  "limit": 300,
+  "refreshDelay": "1d"
+}

@@ -14,8 +14,9 @@ settings.json:
   {
     "scalePercent": 105,           top-level blocks (see TOP)
     "app": { "songVolume": 0.9 },  Core::Settings fields (see APP)
-    "nightTheme": "/path/x.tdesktop-theme"
-  }
+    "nightTheme": "/path/x.tdesktop-theme",
+    "prefFiles": { "speech.groq_api_key": "/run/.../key" }
+  }                                prefs read from files (secrets)
 
 The Core::Settings layout mirrors Settings::serialize() in
 Telegram/SourceFiles/core/core_settings.cpp of matswuuugram-desktop. If the
@@ -491,6 +492,17 @@ def apply(tdata, config):
             merged.update(value)
             value = sorted(merged.items())
         app[name] = value
+
+    # Prefs whose values are secrets, read at launch from files (sops).
+    pref_files = config.get("prefFiles", {})
+    if pref_files and "prefs" in app:
+        merged = dict(app["prefs"])
+        for name, file in pref_files.items():
+            try:
+                merged[name] = open(file).read().strip()
+            except OSError as e:
+                print(f"telegram-settings: {name}: {e}", file=sys.stderr)
+        app["prefs"] = sorted(merged.items())
     app_block[1] = serialize_app(app).hex()
 
     for name, value in config.get("top", {}).items():

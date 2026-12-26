@@ -8,7 +8,7 @@ let
   # server once via /mcps (or `opencode mcp auth google-drive`, etc.).
   # https://developers.google.com/workspace/guides/configure-mcp-servers
   googleSecret = name: "{file:${config.sops.secrets."opencode/google/${name}".path}}";
-  googleServers = lib.genAttrs [ "drive" "docs" "sheets" "slides" ] (product: {
+  googleServers = lib.genAttrs [ "drive" "docs" "sheets" "slides" "calendar" ] (product: {
     type = "remote";
     url = "https://${product}mcp.googleapis.com/mcp/v1";
     oauth = {
@@ -30,9 +30,35 @@ in
     # V2 `mcp.servers` coexists with the legacy flat entries in opencode.json.
     settings = lib.recursiveUpdate baseSettings {
       mcp.servers = lib.mapAttrs' (n: v: lib.nameValuePair "google-${n}" v) googleServers;
+      # FreeLLMAPI router (docker compose in ~/freellmapi, 127.0.0.1:3001).
+      # No apiKey here: store the unified key once with `/connect` ->
+      # FreeLLMAPI, so it lives in OpenCode's credential store, not the Nix store.
+      provider.freellmapi = {
+        npm = "@ai-sdk/openai-compatible";
+        name = "FreeLLMAPI";
+        options.baseURL = "http://localhost:3001/v1";
+        models = {
+          auto = {
+            name = "Auto (router picks)";
+            limit = { context = 128000; output = 8192; };
+          };
+          fusion = {
+            name = "Fusion (multi-model synthesis)";
+            limit = { context = 128000; output = 8192; };
+          };
+        };
+      };
     };
     skills = ./skills;
     commands = ./commands;
+    # Global ~/.config/opencode/AGENTS.md. Skills only load on a description
+    # match, so the korsai one is made mandatory here.
+    context = ''
+      ## Rust
+      In every Rust project (any repo with a `Cargo.toml`), load the `korsai` skill and,
+      after changing Rust code, run `korsai check . --format json` and work through its
+      findings as that skill describes before reporting the task as done.
+    '';
   };
 
   # opencode.json references {file:./prompts/*.md} relative to

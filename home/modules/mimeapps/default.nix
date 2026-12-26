@@ -12,7 +12,6 @@
       "x-scheme-handler/https" = "firefox.desktop";
       "x-scheme-handler/about" = "firefox.desktop";
       "x-scheme-handler/unknown" = "firefox.desktop";
-      "x-scheme-handler/jetbrains" = "jetbrainsd.desktop";
       "x-scheme-handler/insomnia" = "insomnia.desktop";
       "x-scheme-handler/bitwarden" = "bitwarden.desktop";
       "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";

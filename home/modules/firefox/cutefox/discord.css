@@ -241,6 +241,15 @@ body.vc-channels-collapsed #app-mount .panels_pog62O {
   width: auto !important;
   margin: 0;
 }
+/* midnight pads the chat header's toolbar on the right to make room for the
+   titlebar buttons (inbox, help) it floats there, at a fixed offset from the
+   window top. With the server bar as an extra row above, those buttons no
+   longer land in the header, so the padding just left a gap after the search
+   bar; drop it so the search sits against the header's right edge. */
+#app-mount .toolbar_ybUK7Z {
+  padding-right: 0;
+}
+
 /* midnight pins the wallpaper to the center; anchor it where configured. */
 #app-mount .bg_Fd0FEH {
   background-position: var(--cute-wall-position, center) !important;

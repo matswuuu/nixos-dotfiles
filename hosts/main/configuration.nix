@@ -12,6 +12,7 @@
     ../../nixos/hardware/rgb-off.nix
     ../../nixos/hardware/scanner.nix
     ../../nixos/services/ollama/default.nix
+    ../../nixos/services/music/default.nix
     #../../nixos/services/lact/default.nix
     ./game/steam.nix
     ./network/networking.nix

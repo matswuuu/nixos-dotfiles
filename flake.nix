@@ -43,6 +43,9 @@
       url = "github:matswuuu/matswuuu-vpn";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    korsai = {
+      url = "github:PfauLabs/korsai";
+    };
   };
 
   outputs =
