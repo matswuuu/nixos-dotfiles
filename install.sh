@@ -352,6 +352,7 @@ fi
 step "Installing NixOS ($HOST)"
 nixos-install --flake "$REPO#$HOST" --no-root-passwd
 
+mkdir -p "$USER_HOME/{Documents}"
 nixos-enter --root "$MNT" -c "chown -R $USERNAME:users /home/$USERNAME && chmod 700 /home/$USERNAME"
 
 step "Set root password"
