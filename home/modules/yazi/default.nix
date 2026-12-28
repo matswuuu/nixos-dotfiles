@@ -30,7 +30,7 @@
       p7zip
       poppler
       ripgrep
-      unar
+      # unar removed: its dep gnustep-base fails to build on current nixpkgs (-fconstant-string-class)
       wl-clipboard
       # mount.yazi runtime deps (Linux): udisksctl + lsblk + eject
       udisks

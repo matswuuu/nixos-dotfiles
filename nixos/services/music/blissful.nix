@@ -54,7 +54,7 @@ let
       --replace-fail "app.run(host='0.0.0.0', port=port, debug=True)" \
                      "app.run(host='127.0.0.1', port=port, debug=False)" \
       --replace-fail "CORS(app)" \
-                     "CORS(app, origins=${builtins.toJSON lidarrOrigins})"
+                     ${lib.escapeShellArg "CORS(app, origins=${builtins.toJSON lidarrOrigins})"}
     rm -rf $out/promo $out/downloads $out/config.json
     ln -s ${stateDir}/config.json $out/config.json
     ln -s ${downloadDir} $out/downloads
