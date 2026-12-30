@@ -90,15 +90,6 @@
 
     bitwarden-desktop
 
-    # Crypto: only the wallet (no local monerod), pointed at a remote node by default.
-    # Pass --daemon-address yourself to override.
-    (writeShellScriptBin "monero-wallet-cli" ''
-      for arg in "$@"; do
-        case "$arg" in --daemon-address*|--daemon-host*) exec ${monero-cli}/bin/monero-wallet-cli "$@" ;; esac
-      done
-      exec ${monero-cli}/bin/monero-wallet-cli --daemon-address xmr-node.cakewallet.com:18081 "$@"
-    '')
-
     # Gaming
     steam
     umu-launcher

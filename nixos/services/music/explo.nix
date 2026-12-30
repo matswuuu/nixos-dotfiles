@@ -9,7 +9,7 @@
 # fetches your Weekly Exploration (made on Monday from your listens), downloads
 # the tracks you don't have into explo/ (slskd first, then YouTube) and makes a
 # "Weekly Exploration" playlist in Navidrome. Last week's downloads are deleted
-# first. To keep an artist you like, add it to Lidarr.
+# first. To keep an artist you like, follow it in Downtify (Monitor → Artists).
 #
 # Run it now: systemctl start docker-explo
 let

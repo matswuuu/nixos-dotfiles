@@ -5,8 +5,7 @@
   username,
   ...
 }:
-# slskd: Soulseek client, in Docker, used by Lidarr (Tubifarry plugin) and
-# Explo through its API. Web UI and API on 127.0.0.1:5030 only.
+# slskd: Soulseek client, in Docker, used by Explo through its API. Web UI and API on 127.0.0.1:5030 only.
 #
 # Behind CGNAT the Soulseek listen port can't be reached, so downloads only
 # work from peers that accept incoming connections (most do).

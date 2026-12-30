@@ -9,16 +9,17 @@
 # laptop reach it through the reverse tunnel (hosts/main/home/services/
 # reverse-tunnel.nix, Caddy on ru-1 from ~/infra).
 #
-#   Lidarr ── new releases of monitored artists ──┐  (slskd, YouTube fallback:
-#   Explo  ── ListenBrainz "Weekly Exploration" ──┤   Tubifarry plugin / Explo)
-#   Blissful ── missing tracks of Lidarr albums ──┤  (yt-dlp, on demand)
-#                                                 ▼
+#   Downtify ── whole catalog of followed artists ─┐  (YouTube Music, YouTube,
+#                                                  │   SoundCloud)
+#   Explo  ── ListenBrainz "Weekly Exploration" ───┤  (slskd, YouTube fallback)
+#                                                  ▼
 #   libraryDir ─▶ Navidrome :4533 ──scrobble──▶ Koito :4110 ──relay──▶ ListenBrainz.org
 #                 Subsonic + Jellyfin API       stats, Rewind          recommendations
 #
 # libraryDir layout (group "music", setgid, so every writer can manage files):
-#   library/     Lidarr's root folder, and anything added by hand
+#   library/     music added by hand; each artist folder is followed in Downtify
 #   explo/       Explo's Weekly Exploration, replaced every week
+#   downtify/    Downtify's downloads
 #   _playlists/  smart playlists from ./playlists (written on Navidrome start)
 #
 # The containers use host networking, so every service keeps its 127.0.0.1
@@ -37,12 +38,7 @@
 #      "Scrobble to ListenBrainz", paste it (the BaseURL points to Koito).
 #   3. Navidrome Plugins: enable listenbrainz-daily-playlist, set your
 #      ListenBrainz username and the playlists (daily-jams, weekly-jams).
-#   4. Lidarr (http://127.0.0.1:8686): System → Plugins → install Tubifarry,
-#      add slskd (http://127.0.0.1:5030, key music/slskd/api_key) as indexer
-#      and download client, YouTube as a lower-priority download client, and
-#      libraryDir/library as the root folder.
-#   5. Blissful (http://127.0.0.1:7373), Lidarr tab: http://127.0.0.1:8686 and
-#      Lidarr's API key. Grabs single missing tracks/albums via yt-dlp.
+#   4. Downtify (http://127.0.0.1:8020) sets itself up; see downtify.nix.
 #
 #   sops decrypt --extract '["music"]["navidrome"]["password"]' secrets.yaml
 let
@@ -66,6 +62,12 @@ let
     }
     {
       path = "${cfg.libraryDir}/explo";
+      mode = "2775";
+      user = username;
+      group = "music";
+    }
+    {
+      path = "${cfg.libraryDir}/downtify";
       mode = "2775";
       user = username;
       group = "music";
@@ -102,7 +104,7 @@ let
       group = "music";
     }
     {
-      path = "${cfg.downloadsDir}/blissful";
+      path = "${cfg.downloadsDir}/downtify";
       mode = "2775";
       user = username;
       group = "music";
@@ -144,20 +146,14 @@ let
       group = "music";
     }
     {
-      path = "${cfg.stateDir}/lidarr";
-      mode = "0755";
-      user = username;
-      group = "music";
-    }
-    {
       path = "${cfg.stateDir}/explo";
       mode = "0755";
       user = username;
       group = "music";
     }
     {
-      # config.json holds the Lidarr API key.
-      path = "${cfg.stateDir}/blissful";
+      # admin_password lives here.
+      path = "${cfg.stateDir}/downtify";
       mode = "0750";
       user = username;
       group = "music";
@@ -175,9 +171,8 @@ let
     "navidrome"
     "koito"
     "slskd"
-    "lidarr"
     "explo"
-    "blissful"
+    "downtify"
   ];
 in
 {
@@ -185,9 +180,8 @@ in
     ./navidrome.nix
     ./koito.nix
     ./slskd.nix
-    ./lidarr.nix
     ./explo.nix
-    ./blissful.nix
+    ./downtify.nix
   ];
 
   options.services.music = {
@@ -224,8 +218,7 @@ in
         navidrome = 4533;
         koito = 4110;
         slskd = 5030;
-        lidarr = 8686;
-        blissful = 7373;
+        downtify = 8020;
       };
       description = "TCP ports on 127.0.0.1 (the containers use host networking).";
     };

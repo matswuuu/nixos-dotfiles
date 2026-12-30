@@ -8,7 +8,10 @@
 {
   sops = {
     defaultSopsFile = "${inputs.self}/secrets.yaml";
-    age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
+    # Not under /home: activation (setupSecrets) runs in the initrd, before
+    # the @home subvolume is mounted. Shared with Home Manager's sops
+    # (home/modules/sops), so it's owned by the user, mode 0400.
+    age.keyFile = "/var/lib/sops-nix/key.txt";
     secrets."syncthing/gui_password" = {
       owner = username;
     };

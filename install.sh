@@ -345,7 +345,7 @@ git -C "$REPO" add -A
 # ---------- sops key ----------
 if [[ -n $AGE_KEY ]]; then
   step "Installing sops age key"
-  install -D -m 600 "$AGE_KEY" "$USER_HOME/.config/sops/age/keys.txt"
+  install -D -m 400 "$AGE_KEY" "$MNT/var/lib/sops-nix/key.txt"
 fi
 
 # ---------- Install ----------
@@ -354,6 +354,9 @@ nixos-install --flake "$REPO#$HOST" --no-root-passwd
 
 mkdir -p "$USER_HOME/{Documents}"
 nixos-enter --root "$MNT" -c "chown -R $USERNAME:users /home/$USERNAME && chmod 700 /home/$USERNAME"
+if [[ -n $AGE_KEY ]]; then
+  nixos-enter --root "$MNT" -c "chown $USERNAME:users /var/lib/sops-nix/key.txt"
+fi
 
 step "Set root password"
 nixos-enter --root "$MNT" -c "passwd root"
